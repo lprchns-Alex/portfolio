@@ -36,6 +36,31 @@
   .pill { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 10px; background: rgba(255, 255, 255, .42); -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), 0 0 0 1px rgba(0, 0, 0, .06); font-size: 16px; font-weight: 500; transition: background .2s; }
   .pill:hover { background: rgba(255, 255, 255, .72); }
   @media (max-width: 1220px) { .contact { display: none; } }
+  /* бургер-меню (13.12, Саша: на телефоне слева бургер, в нём все пункты шапки с десктопа). Кнопка видна там, где часть капсул скрыта (≤ 1220 px) */
+  .pill.burger { display: none; width: 44px; padding: 0; justify-content: center; border: 0; color: inherit; font: inherit; cursor: pointer; }
+  .burger svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+  .burger .x, .nav.open .burger .bars { display: none; }
+  .nav.open .burger .x { display: block; }
+  .nav > .menu { position: absolute; right: 0; top: calc(100% + 8px); flex-direction: column; gap: 0; width: min(360px, 100%); padding: 8px; border-radius: 14px; background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), 0 0 0 1px rgba(0, 0, 0, .06), 0 16px 40px rgba(0, 0, 0, .12); opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .18s, transform .18s, visibility .18s; }
+  .nav.open > .menu { opacity: 1; visibility: visible; transform: none; }
+  .menu a { display: flex; align-items: center; height: 52px; padding: 0 14px; border-radius: 10px; font-size: 18px; font-weight: 500; }
+  .menu a:hover { background: rgba(0, 0, 0, .05); }
+  .menu i { display: block; height: 1px; margin: 6px 14px; background: rgba(0, 0, 0, .08); }
+  [data-theme="dark"] .nav > .menu { background: rgba(30, 30, 30, .9); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 0 0 1px rgba(0, 0, 0, .3), 0 16px 40px rgba(0, 0, 0, .4); }
+  [data-theme="dark"] .menu a:hover { background: rgba(255, 255, 255, .06); }
+  [data-theme="dark"] .menu i { background: rgba(255, 255, 255, .1); }
+  @media (max-width: 1220px) { .pill.burger { display: inline-flex; } .nav .pill.theme { display: none; } }
+  /* бургер справа (13.12, Саша): бургер — на месте капсулы темы, тема — строкой с переключателем внизу меню */
+  .menu-theme { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 52px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; font-size: 18px; font-weight: 500; text-align: left; cursor: pointer; }
+  .menu-theme:hover { background: rgba(0, 0, 0, .05); }
+  .sw { position: relative; flex: none; width: 44px; height: 26px; border-radius: 13px; background: rgba(0, 0, 0, .14); transition: background .2s; }
+  .sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .2s, background .2s; }
+  [data-theme="dark"] .menu-theme:hover { background: rgba(255, 255, 255, .06); }
+  [data-theme="dark"] .sw { background: #F2F2EF; }
+  [data-theme="dark"] .sw::after { transform: translateX(18px); background: #0E0E0E; box-shadow: none; }
+  /* 13.12, Саша: в меню вместо «Кейсы» и «Обо мне» — сами кейсы; строк стало 11 — на низких экранах меню прокручивается */
+  .nav > .menu { max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); overflow-y: auto; overscroll-behavior: contain; }
+  @media (max-width: 900px) { .pill.burger { width: 38px; } .burger svg { width: 20px; height: 20px; } .nav > .menu { width: 100%; } }
 
   /* Шапка кейса */
   .head { width: min(1040px, 100%); margin: 0 auto; }
@@ -163,7 +188,7 @@
     .note li { font-size: 16px; }
     figure { margin-top: 36px; }
     figure img { border-radius: 10px; }
-    .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .row, .rows--wide .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }  /* 13.12: .rows--wide (280 px) раньше перебивал это правило — на телефоне текст метрик IYNO сжимался в 54 px и распирал страницу до 453 px */
     .row > b { font-size: 34px; }
     .lb { padding: 64px 12px 20px; }
     .lb-prev, .lb-next { top: auto; bottom: 16px; margin: 0; }
@@ -230,12 +255,46 @@
   </div>
   <div>
     <button class="pill theme" type="button" aria-label="Включить тёмную тему"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 4.5V2.75M12 21.25V19.5M4.5 12H2.75M21.25 12H19.5M6.7 6.7 5.46 5.46M18.54 18.54 17.3 17.3M6.7 17.3l-1.24 1.24M18.54 5.46 17.3 6.7"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+    <button class="pill burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="menu"><svg class="bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16M4 15.5h16"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
     <a class="pill contact" href="../assets/krapivin-cv.pdf" download="Крапивин Александр — резюме.pdf">Скачать резюме</a>
     <a class="pill contact" href="https://t.me/kaa87" target="_blank" rel="noopener">Telegram</a>
     <a class="pill contact" href="https://www.linkedin.com/in/alexander-krapivin-8b076125b/" target="_blank" rel="noopener">LinkedIn</a>
     <a class="pill contact" href="https://www.behance.net/alex663767fb1e" target="_blank" rel="noopener">Behance</a>
   </div>
+  <div class="menu" id="menu">
+    <a href="../vk/">Сервисы VK</a>
+    <a href="../remarks/">Замечания</a>
+    <a href="../multisearch/">Мульти-поиск</a>
+    <a href="../photoindustry/">Photoindustry</a>
+    <a href="../iyno/">IYNO</a>
+    <a href="../gup/">Global Unit Pay</a>
+    <i></i>
+    <a href="../assets/krapivin-cv.pdf" download="Крапивин Александр — резюме.pdf">Скачать резюме</a>
+    <a href="https://t.me/kaa87" target="_blank" rel="noopener">Telegram</a>
+    <a href="https://www.linkedin.com/in/alexander-krapivin-8b076125b/" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://www.behance.net/alex663767fb1e" target="_blank" rel="noopener">Behance</a>
+    <i></i>
+    <button class="menu-theme" type="button" role="switch" aria-checked="false"><span>Тёмная тема</span><span class="sw" aria-hidden="true"></span></button>
+  </div>
 </nav>
+<script>
+/* бургер-меню (13.12): открыть/закрыть; закрывается по пункту, тапу мимо, Esc и при расширении окна до десктопа */
+(() => {
+  const nav = document.querySelector('.nav'), btn = nav.querySelector('.burger');
+  const set = on => { nav.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); btn.setAttribute('aria-label', on ? 'Закрыть меню' : 'Открыть меню'); };
+  btn.addEventListener('click', () => set(!nav.classList.contains('open')));
+  nav.querySelectorAll('.menu a').forEach(a => a.addEventListener('click', () => set(false)));
+  /* тема — внутри меню: нажимает ту же капсулу темы (она скрыта на узких экранах), меню не закрывается */
+  const mt = nav.querySelector('.menu-theme'), pill = nav.querySelector('.pill.theme');
+  const sync = () => mt.setAttribute('aria-checked', document.documentElement.dataset.theme === 'dark');
+  sync();
+  mt.addEventListener('click', () => { pill.click(); sync(); });
+  pill.addEventListener('click', () => setTimeout(sync));
+  document.addEventListener('click', e => { if (!nav.contains(e.target)) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+  matchMedia('(min-width: 1221px)').addEventListener('change', e => { if (e.matches) set(false); });
+})();
+</script>
 
 <nav class="toc" aria-label="Разделы кейса">
   <a href="#intro"><span>О продукте</span></a>
