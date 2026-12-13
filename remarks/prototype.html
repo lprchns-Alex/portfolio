@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Путь замечания — прототип</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F2F2EF;
+    --ink: #121212;
+    --text: #2A2A28;
+    --muted: #6E6E6A;
+    --line: rgba(0, 0, 0, .1);
+    --pill: #E5E5E1;
+    --accent: #2D6BF6;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.5 "Onest", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  a { color: inherit; }
+  .wrap { width: min(1240px, calc(100% - 32px), max(640px, (100vh - 320px) * 1.78)); margin: 0 auto; padding: 48px 0 64px; }
+
+  /* Шапка */
+  .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+  .kicker { font: 400 12px/1 var(--mono); text-transform: uppercase; color: var(--muted); }
+  h1 { margin: 10px 0 0; font-size: clamp(26px, 3vw, 34px); line-height: 1.05; font-weight: 500; letter-spacing: -.03em; }
+  .controls { display: flex; gap: 8px; }
+  .btn { height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: var(--pill); font-size: 15px; font-weight: 500; transition: background .2s, opacity .2s; }
+  .btn:hover { background: #DADAD5; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn--dark { background: var(--ink); color: #fff; }
+  .btn--dark:hover { background: #333; }
+
+  /* Прогресс по главам */
+  .progress { display: grid; grid-template-columns: 10fr 4fr; gap: 12px; margin: 28px 0 14px; }
+  .chap { min-width: 0; }
+  .chap small { display: block; margin-bottom: 8px; font: 400 12px/1.2 var(--mono); text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chap.on small { color: var(--ink); }
+  .bars { display: flex; gap: 4px; }
+  .bars i { flex: 1; height: 3px; border-radius: 2px; background: rgba(0, 0, 0, .12); transition: background .3s; }
+  .bars i.done { background: var(--ink); }
+  .bars i.now { background: var(--accent); }
+
+  /* Сцена */
+  .stage { position: relative; width: 100%; overflow: hidden; border-radius: 14px; background: #DCDCD8; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 12px 40px rgba(0,0,0,.08); user-select: none; transition: aspect-ratio .35s ease; }
+  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity .28s ease; }
+  .stage img.hidden { opacity: 0; }
+  /* Кликабельная зона невидима; сияние — только при клике (и подсказкой, если кликнули мимо) */
+  .hot { position: absolute; transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; }
+  .hot.hint { animation: hint 1.1s ease-out; }
+  .hot[hidden] { display: none; }
+  @keyframes hint {
+    0% { box-shadow: 0 0 0 0 rgba(45, 107, 246, 0); background: rgba(45, 107, 246, 0); }
+    30% { box-shadow: 0 0 26px 8px rgba(45, 107, 246, .42); background: rgba(45, 107, 246, .08); }
+    100% { box-shadow: 0 0 0 0 rgba(45, 107, 246, 0); background: rgba(45, 107, 246, 0); }
+  }
+  .pin { position: absolute; width: 2.6%; transform: translate(-50%, -100%); pointer-events: none; opacity: 0; }
+  .pin.drop { animation: drop .38s cubic-bezier(.3, 1.4, .5, 1) forwards; }
+  @keyframes drop { from { opacity: 0; transform: translate(-50%, -160%); } to { opacity: 1; transform: translate(-50%, -100%); } }
+  .cursor { position: absolute; width: 22px; height: 22px; pointer-events: none; z-index: 3; opacity: 0; transition: left .9s cubic-bezier(.45, 0, .2, 1), top .9s cubic-bezier(.45, 0, .2, 1), opacity .3s; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+  .cursor.on { opacity: 1; }
+  .cursor svg { position: absolute; left: 0; top: 0; width: 22px; height: 22px; display: block; }
+  .cursor .c-hand { display: none; transform: translate(-7px, -1px); width: 24px; height: 24px; }
+  .cursor.hand .c-arrow { display: none; }
+  .cursor.hand .c-hand { display: block; }
+  .ripple { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; background: radial-gradient(circle, rgba(45, 107, 246, .55) 0%, rgba(45, 107, 246, .2) 40%, rgba(45, 107, 246, 0) 70%); pointer-events: none; animation: ripple .55s ease-out forwards; z-index: 2; }
+  @keyframes ripple { from { transform: scale(.35); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+
+  /* Подсказка */
+  .caption { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 20px; margin-top: 22px; align-items: baseline; }
+  .num { font: 400 13px/1 var(--mono); color: var(--muted); }
+  .hint { margin: 0; font-size: 22px; line-height: 1.4; color: var(--text); min-height: 62px; }
+  .end { display: none; margin-top: 16px; gap: 8px; }
+  .end.on { display: flex; flex-wrap: wrap; }
+  .tip { margin-top: 26px; font-size: 13px; color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hot.hint { animation: none; box-shadow: 0 0 0 2px var(--accent); }
+    .stage img, .cursor { transition: none; }
+  }
+  @media (max-width: 760px) {
+    .wrap { padding-top: 28px; }
+    .progress { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .caption { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .hint { font-size: 18px; }
+    .stage { border-radius: 8px; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <div>
+      <div class="kicker">Прототип · Модуль «Замечания»</div>
+      <h1>Путь замечания: от трещины до статуса</h1>
+    </div>
+    <div class="controls">
+      <button class="btn" id="back" disabled>← Назад</button>
+      <button class="btn" id="restart">Заново</button>
+      <button class="btn btn--dark" id="play">▶ Смотреть</button>
+    </div>
+  </div>
+
+  <div class="progress" id="progress"></div>
+
+  <div class="stage" id="stage">
+    <img id="imgA" alt="">
+    <img id="imgB" class="hidden" alt="">
+    <svg class="pin" id="pin" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 0C5.4 0 0 5.2 0 11.7 0 20.3 12 32 12 32s12-11.7 12-20.3C24 5.2 18.6 0 12 0z" fill="#E5262C"/><circle cx="12" cy="11.5" r="5" fill="#fff" opacity=".9"/></svg>
+    <button class="hot" id="hot" aria-label="Следующий шаг"></button>
+    <button class="hot" id="hot2" aria-label="Следующий шаг" hidden></button>
+    <div class="cursor" id="cursor" aria-hidden="true">
+      <svg class="c-arrow" viewBox="0 0 24 24"><path d="M4 2l15 10.5-6.6 1.3L16 21.6l-3 1.4-3.6-7.8L4 20z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      <svg class="c-hand" viewBox="0 0 24 24"><path d="M9 2.2c.85 0 1.55.7 1.55 1.55v6.1l.35-.08c.82-.18 1.62.3 1.85 1.1l.08.3.4-.14c.82-.27 1.68.17 1.93.98l.07.24.33-.07c.85-.17 1.66.38 1.82 1.23l.3 1.62c.4 2.15-.12 4.36-1.43 6.1l-.6.78c-.42.55-1.07.87-1.76.87h-4.1c-.73 0-1.4-.36-1.82-.96l-3.7-5.3c-.47-.68-.3-1.6.37-2.08.62-.44 1.47-.35 1.98.21l.83.92V3.75C7.45 2.9 8.15 2.2 9 2.2z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/><path d="M12.75 11.2v3.6M15.3 12.3v2.7M17.6 13.6v1.8" stroke="#111" stroke-width="1.1" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+
+  <div class="caption">
+    <div class="num" id="num">01 / 14</div>
+    <div>
+      <p class="hint" id="hint"></p>
+      <div class="end" id="end">
+        <button class="btn btn--dark" id="again">Пройти ещё раз</button>
+        <a class="btn" href="index.html" style="display:inline-flex;align-items:center;text-decoration:none">← К кейсу</a>
+      </div>
+    </div>
+  </div>
+  <p class="tip">Делай, что написано в подсказке, — если кликнешь мимо, нужное место подсветится. Или нажми «Смотреть», и прототип пройдёт сам. Стрелки ← → тоже работают.</p>
+</main>
+
+<script>
+(() => {
+  // Экраны из Figma («Замечания 1.1.1», SUP-1668 и SUP-1663). Координаты — в пикселях макета.
+  const S = [
+    { ch: 0, img: 't1', w: 1920, h: 1080, hot: [1585, 108, 154, 40],
+      hint: 'Инженер на обходе нашёл трещину. В шапке тура жмёт «Замечание».' },
+    { ch: 0, img: 't2', w: 1920, h: 1080, hot: [1585, 156, 154, 44],
+      hint: 'В меню кнопки два действия: «Добавить» и «Скрыть». Добавляем.' },
+    { ch: 0, img: 't3', w: 1920, h: 1080, hot: [436, 1004, 40, 40],
+      hint: 'Справа открылась форма. Чтобы привязать замечание к месту, жмём «Добавить маркер».' },
+    { ch: 0, img: 't4', w: 1920, h: 1080, hot: [436, 938, 40, 40],
+      hint: 'Маркер бывает точкой, прямоугольником, кругом или полилинией. Для трещины хватит точки.' },
+    { ch: 0, img: 't4', w: 1920, h: 1080, hot: [330, 530, 150, 260], drop: [418, 586],
+      hint: 'Ставим точку прямо на трещину.' },
+    { ch: 0, img: 't5', w: 1920, h: 1080, hot: [1276, 268, 620, 320],
+      hint: 'Маркер встал, в форме появилась «Точка №1». Заполняем поля — здесь они заполнятся по клику.' },
+    { ch: 0, img: 't6', w: 1920, h: 1080, hot: [436, 1004, 40, 40],
+      hint: 'Трещин две — добавим второй маркер в то же замечание.' },
+    { ch: 0, img: 't6', w: 1920, h: 1080, hot: [920, 500, 140, 260], drop: [988, 538],
+      hint: 'Ставим точку на вторую трещину.' },
+    { ch: 0, img: 't7', w: 1920, h: 1080, hot: [1781, 984, 95, 40],
+      hint: 'Обе точки — в одном документе. Жмём «Создать».' },
+    { ch: 0, img: 't8', w: 1920, h: 1080, hot: [1536, 948, 372, 114], alt: [22, 380, 44, 36],
+      hint: 'Замечание №185 создано и сразу попало в реестр. Перейдём туда — кликни по уведомлению справа внизу или по разделу «Замечания» в меню слева.' },
+    { ch: 1, img: 'r1', w: 1920, h: 1004, hot: [118, 362, 1768, 62],
+      hint: 'В реестре все замечания объекта со статусами. Открываем №185.' },
+    { ch: 1, img: 'r2', w: 1920, h: 972, hot: [1388, 106, 112, 44],
+      hint: 'Карточка открывается в режиме просмотра. Статус меняется прямо в шапке.' },
+    { ch: 1, img: 'r3', w: 1920, h: 972, hot: [1236, 168, 256, 44],
+      hint: 'В списке только те статусы, в которые можно перейти из текущего. Отправляем на проверку.' },
+    { ch: 1, img: 'r4', w: 1920, h: 972, hot: null,
+      hint: 'Готово: замечание ушло на проверку. Исполнитель видит его с точками на модели и сроком устранения.' },
+  ];
+  const CH = ['Глава 1 · Замечание из тура', 'Глава 2 · Работа с замечанием'];
+
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), hot = $('hot'), hot2 = $('hot2'), pin = $('pin'), cursor = $('cursor');
+  let imgs = [$('imgA'), $('imgB')], front = 0, i = 0, busy = false, playing = false, timer = null, idle = null;
+  const src = n => `img/proto/${n}.jpg`;
+  S.forEach(s => { const im = new Image(); im.src = src(s.img); });
+
+  // прогресс
+  const prog = $('progress');
+  CH.forEach((name, c) => {
+    const n = S.filter(s => s.ch === c).length;
+    prog.insertAdjacentHTML('beforeend', `<div class="chap" data-ch="${c}"><small>${name}</small><div class="bars">${'<i></i>'.repeat(n)}</div></div>`);
+  });
+  const bars = [...prog.querySelectorAll('i')];
+
+  const pct = (v, t) => (v / t * 100) + '%';
+  function place(el, x, y, s) { el.style.left = pct(x, s.w); el.style.top = pct(y, s.h); }
+
+  function render(animate) {
+    const s = S[i];
+    stage.style.aspectRatio = `${s.w} / ${s.h}`;
+    const cur = imgs[front];
+    if (!cur.src.endsWith(src(s.img))) {
+      if (animate && cur.src) {
+        const nxt = imgs[1 - front];
+        nxt.src = src(s.img);
+        nxt.classList.remove('hidden'); cur.classList.add('hidden');
+        front = 1 - front;
+      } else { cur.src = src(s.img); }
+    }
+    pin.classList.remove('drop');
+    zone(hot, s.hot, s);
+    zone(hot2, s.alt, s);
+    armIdle();
+    $('hint').textContent = s.hint;
+    $('num').textContent = `${String(i + 1).padStart(2, '0')} / ${S.length}`;
+    $('back').disabled = i === 0;
+    $('end').classList.toggle('on', !s.hot);
+    bars.forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'now' : ''; });
+    prog.querySelectorAll('.chap').forEach(el => el.classList.toggle('on', +el.dataset.ch === s.ch));
+  }
+
+  function zone(el, r, s) {
+    el.classList.remove('hint');
+    if (!r) { el.hidden = true; return; }
+    const [x, y, w, h] = r;
+    el.hidden = false;
+    place(el, x + w / 2, y + h / 2, s);
+    el.style.width = `max(34px, ${pct(w + 12, s.w)})`;
+    el.style.height = `max(34px, ${pct(h + 12, s.h)})`;
+  }
+
+  // мягкая подсказка: сияние на месте клика — если кликнули мимо или долго ничего не делают
+  function flash() {
+    [hot, hot2].forEach(el => { if (el.hidden) return; el.classList.remove('hint'); void el.offsetWidth; el.classList.add('hint'); });
+  }
+  function armIdle() {
+    clearTimeout(idle);
+    if (playing || !S[i].hot) return;
+    idle = setTimeout(function again() { flash(); idle = setTimeout(again, 6000); }, 5000);
+  }
+
+  function ripple(x, y, s) {
+    const r = document.createElement('div'); r.className = 'ripple';
+    place(r, x, y, s); stage.appendChild(r); setTimeout(() => r.remove(), 500);
+  }
+
+  function next(r) {
+    const s = S[i];
+    if (busy || !s.hot) return;
+    busy = true; clearTimeout(idle);
+    const [x, y, w, h] = r || s.hot;
+    ripple(x + w / 2, y + h / 2, s);
+    const go = () => { i++; render(true); busy = false; if (playing) schedule(); };
+    if (s.drop) {
+      place(pin, s.drop[0], s.drop[1], s);
+      pin.classList.remove('drop'); void pin.offsetWidth; pin.classList.add('drop');
+      setTimeout(go, 520);
+    } else setTimeout(go, 160);
+  }
+
+  function back() { if (i > 0 && !busy) { stop(); i--; render(false); } }
+  function restart() { stop(); i = 0; render(false); }
+
+  // автопроигрывание с курсором
+  function schedule() {
+    clearTimeout(timer);
+    const s = S[i];
+    if (!s.hot) { stop(); return; }
+    timer = setTimeout(() => {
+      const [x, y, w, h] = s.hot;
+      cursor.classList.remove('hand');
+      cursor.classList.add('on');
+      place(cursor, x + w / 2, y + h / 2, s);
+      // доехал до кнопки — курсор становится рукой, как на маке
+      timer = setTimeout(() => {
+        cursor.classList.add('hand');
+        timer = setTimeout(next, 450);
+      }, 900);
+    }, 1300);
+  }
+  function play() {
+    if (playing) { stop(); return; }
+    if (!S[i].hot) { i = 0; render(false); }
+    playing = true; clearTimeout(idle); $('play').textContent = '❚❚ Пауза';
+    const s = S[i]; place(cursor, s.w * .5, s.h * .6, s);
+    schedule();
+  }
+  function stop() { playing = false; clearTimeout(timer); $('play').textContent = '▶ Смотреть'; cursor.classList.remove('on', 'hand'); armIdle(); }
+
+  hot.addEventListener('click', e => { e.stopPropagation(); if (playing) stop(); next(); });
+  hot2.addEventListener('click', e => { e.stopPropagation(); if (playing) stop(); next(S[i].alt); });
+  // кликнули мимо — коротко подсвечиваем, куда нужно
+  stage.addEventListener('click', () => { if (!S[i].hot) return; flash(); armIdle(); });
+  [hot, hot2].forEach(el => el.addEventListener('animationend', () => el.classList.remove('hint')));
+  $('back').addEventListener('click', back);
+  $('restart').addEventListener('click', restart);
+  $('again').addEventListener('click', restart);
+  $('play').addEventListener('click', play);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { if (playing) stop(); next(); }
+    if (e.key === 'ArrowLeft') back();
+  });
+
+  render(false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global Unit Pay — кейс</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&family=IBM+Plex+Mono:wght@400&family=Inter:wght@700&display=swap" rel="stylesheet">
+<script>try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+<style>
+  :root {
+    --bg: #FFFFFF; /* было #F2F2EF — белый, как во всех кейсах (Саша, 10.12) */
+    --ink: #121212;
+    --text: #2A2A28;
+    --muted: #6E6E6A;
+    --line: rgba(0, 0, 0, .1);
+    --pill: #E5E5E1;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  body {
+    margin: 0; color: var(--ink); background-color: var(--bg);
+    font: 400 16px/1.5 "Onest", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 60px; }
+
+  /* Навигация */
+  .nav { position: fixed; inset: 16px 32px auto; display: flex; justify-content: space-between; gap: 8px; z-index: 10; pointer-events: none; }
+  .nav > div { display: flex; gap: 8px; pointer-events: auto; }
+  /* капсулы шапки — прозрачное стекло: полупрозрачный белый + размытие того, что под ними; скругление ~ четверть высоты (по скриншоту Саши) */
+  .pill { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 10px; background: rgba(255, 255, 255, .42); -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), 0 0 0 1px rgba(0, 0, 0, .06); font-size: 16px; font-weight: 500; transition: background .2s; }
+  .pill:hover { background: rgba(255, 255, 255, .72); }
+  @media (max-width: 1220px) { .contact { display: none; } }
+
+  /* Шапка кейса */
+  .head { width: min(1040px, 100%); margin: 0 auto; }
+  .kicker { display: flex; justify-content: space-between; margin-top: 190px; font-size: 13px; letter-spacing: .03em; text-transform: uppercase; }
+  /* как в «Замечаниях» и VK (12.12): заголовок фразой, под ним подзаголовок, линия и факты в один ряд */
+  .title { margin: 28px 0 0 -.04em; max-width: 1000px; font-size: clamp(40px, 6vw, 84px); line-height: .98; font-weight: 500; letter-spacing: -.045em; }
+  .hero { margin-top: 40px; }
+  .tagline { margin: 0; max-width: 720px; font-size: 21px; line-height: 1.45; color: var(--ink); }
+  .meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 48px 0 0; padding-top: 28px; border-top: 1px solid var(--line); }
+  .meta dt { font-size: 14px; line-height: 1.3; color: var(--muted); }
+  .meta dd { margin: 6px 0 0; font-size: 16px; line-height: 1.35; }
+
+  /* Текст и картинки */
+  .col { width: min(1040px, 100%); margin: 0 auto; }
+  section { padding-top: 72px; scroll-margin-top: 40px; } /* 13.12 Саша: отступы между разделами меньше — сначала на 40 %, потом ещё на 20 % (было 150, на телефоне 96) */
+  h2 { margin: 0 0 28px; font-size: 38px; line-height: 1.06; font-weight: 500; letter-spacing: -.025em; }
+  p { margin: 0 0 20px; font-size: 20px; line-height: 1.6; color: var(--text); }
+  figure { width: min(1040px, 100%); margin: 56px auto 0; }
+  figure + figure { margin-top: 40px; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 14px; background: #E2E2DE; }
+  figure a { display: block; cursor: zoom-in; }
+  figcaption { margin-top: 12px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+  code { font-family: 'IBM Plex Mono', monospace; font-size: .82em; padding: 1px 6px; border-radius: 6px; background: rgba(0, 0, 0, .06); white-space: nowrap; }
+
+  /* Строки с выводами и цифрами */
+  .rows { margin: 36px 0 0; border-top: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; padding: 20px 0 22px; border-bottom: 1px solid var(--line); }
+  .row b { font-size: 30px; line-height: 1.1; font-weight: 400; letter-spacing: -.02em; white-space: nowrap; }
+  .rows--words .row b { font-size: 21px; line-height: 1.25; white-space: normal; }
+  .row span { padding-top: 6px; font-size: 17px; line-height: 1.5; color: var(--muted); }
+  .list { margin: 8px 0 18px; padding: 0; list-style: none; counter-reset: n; }
+  .list li { position: relative; padding: 16px 0 16px 40px; border-top: 1px solid var(--line); font-size: 20px; line-height: 1.55; color: var(--text); counter-increment: n; }
+  .list li:last-child { border-bottom: 1px solid var(--line); }
+  .list li::before { content: "0" counter(n); position: absolute; left: 0; top: 22px; font: 400 12px/1 var(--mono); color: var(--muted); }
+  .list b { font-weight: 500; color: var(--ink); }
+
+  /* Оглавление слева */
+  .toc { position: fixed; left: 32px; top: 50%; transform: translateY(-50%); z-index: 5; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+  .toc.show { opacity: 1; visibility: visible; }
+  .toc.show.off { opacity: 0; visibility: hidden; }
+  .toc a { position: relative; display: block; width: 44px; height: 19px; }
+  .toc a::before { content: ""; position: absolute; left: 0; top: 9px; width: 16px; height: 1px; background: rgba(0, 0, 0, .25); transition: width .25s, background .25s; }
+  .toc a.on::before { width: 28px; background: var(--ink); }
+  .toc a span { position: absolute; left: 44px; top: -1px; padding: 2px 8px; border-radius: 6px; background: var(--bg); font-size: 13px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .toc a:hover span { opacity: 1; }
+
+  /* Следующий кейс */
+  .next { margin-top: 82px; /* было 170 */ padding: 48px 0 80px; border-top: 1px solid var(--line); }
+  .next small { display: block; font: 400 12px/1 var(--mono); text-transform: uppercase; color: var(--muted); }
+  .next a.big { display: inline-block; margin-top: 18px; font-size: clamp(40px, 6vw, 84px); line-height: .95; font-weight: 500; letter-spacing: -.045em; text-transform: uppercase; }
+  .next a.big:hover { color: var(--muted); }
+  .next p { margin-top: 14px; max-width: 520px; }
+  .next .all { display: inline-block; margin-top: 28px; font-size: 15px; border-bottom: 1px solid var(--line); }
+
+
+  /* Анимация сценария */
+  .demo { width: min(1040px, 100%); margin: 56px auto 0; }
+  .demo-box { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; padding: 64px 72px; border-radius: 14px; background: #E2E2E2; color: #0E0E0E; }  /* 13.12 Саша: подложка как у досок — серая, была тёмно-синяя #161A3A; цвета текста фиксированные, в тёмной теме не меняются */
+  .demo-kicker { margin: 0 0 20px; font: 400 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .03em; color: rgba(0, 0, 0, .5); }
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  .steps li { position: relative; padding: 14px 0 15px 40px; border-top: 1px solid rgba(0, 0, 0, .12); counter-increment: s; color: rgba(0, 0, 0, .4); transition: color .3s; }
+  .steps li:last-child { border-bottom: 1px solid rgba(0, 0, 0, .12); }
+  .steps li::before { content: "0" counter(s); position: absolute; left: 0; top: 20px; font: 400 12px/1 var(--mono); color: rgba(0, 0, 0, .35); transition: color .3s; }
+  .steps b { display: block; font-size: 19px; line-height: 1.35; font-weight: 500; }
+  .steps small { display: block; margin-top: 2px; font-size: 14px; line-height: 1.45; }
+  .steps li.on { color: #0E0E0E; }
+  .steps li.on small { color: rgba(0, 0, 0, .7); }
+  .steps li.on::before { color: #0E0E0E; }  /* жёлтый #F6B32F на сером не читается */
+  .phone { justify-self: center; width: 288px; padding: 7px; border-radius: 38px; background: #05060F; box-shadow: 0 24px 60px rgba(0, 0, 0, .2), inset 0 0 0 1px rgba(255, 255, 255, .08); }  /* тень мягче: на сером .45 грязнит */
+  .port { position: relative; width: 100%; aspect-ratio: 375 / 812; border-radius: 31px; overflow: hidden; background: #F2F3F5; }
+  .stage { position: absolute; left: 0; top: 0; width: 375px; height: 812px; transform-origin: 0 0; }
+  .scr { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+  .scr .body { position: absolute; inset: 0; overflow: hidden; background: #F2F3F5; }
+  .scr .sb { position: absolute; left: 0; top: 0; width: 375px; height: 47px; background-size: 375px auto; background-position: 0 0; z-index: 3; }
+  .scr.on { visibility: visible; }
+  .scr img { display: block; width: 375px; height: auto; }
+  .scr .tab { position: absolute; left: 0; bottom: 0; width: 375px; height: 82px; background-size: 375px auto; background-position: 0 100%; z-index: 3; }
+  .amount { position: absolute; left: 14px; top: 466px; width: 110px; height: 42px; padding: 2px 0 0 2px; background: #fff; font: 700 32px/38px "Inter", sans-serif; letter-spacing: -.02em; color: #0F1115; display: none; }
+  .spin { position: absolute; left: 166px; top: 384px; width: 44px; height: 44px; border-radius: 50%; background: #fff; display: none; }
+  .spin::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; border: 4px solid #ECEEF1; border-top-color: #F6B32F; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .press { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; background: rgba(15, 17, 21, .1); opacity: 0; pointer-events: none; z-index: 5; }
+  .finger { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 20; opacity: 0; pointer-events: none; }
+  .finger i { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; background: rgba(22, 26, 58, .3); border: 2px solid rgba(255, 255, 255, .9); box-shadow: 0 2px 10px rgba(0, 0, 0, .25); }
+  .finger u { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(22, 26, 58, .5); opacity: 0; }
+  @media (max-width: 1100px) { .toc { display: none; } }
+  @media (max-width: 760px) {
+    .wrap { padding: 0 16px; }
+    .nav { inset: 12px 16px auto; }
+    .pill { height: 38px; padding: 0 14px; border-radius: 9px; font-size: 14px; }
+    .hide-m { display: none; }
+    .kicker { margin-top: 120px; font-size: 12px; }
+    .hero { margin-top: 28px; }
+    .tagline { font-size: 18px; }
+    .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; margin-top: 36px; padding-top: 24px; }
+    section { padding-top: 46px; }
+    h2 { font-size: 30px; }
+    p, .list li { font-size: 16.5px; }
+    .list li { padding-left: 36px; }
+    .list li::before { top: 18px; }
+    .row span { font-size: 14px; }
+    figure { margin-top: 36px; }
+    figure img { border-radius: 10px; }
+    .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .row b { font-size: 26px; }
+    .next { margin-top: 53px; } /* было 110 */
+    .demo-box { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 32px 20px; }
+    .phone { width: min(240px, 100%); margin: 0 auto; border-radius: 34px; }
+    .port { border-radius: 27px; }
+    .steps b { font-size: 17px; }
+  }
+  /* Подвал сайта (12.12): один на всех страницах — контакты, кейсы, резюме */
+  .foot { margin-top: 160px; padding: 96px 60px 36px; background: var(--ink); color: #fff; }
+  .foot__in { max-width: 1320px; margin: 0 auto; }
+  .foot__label, .foot__h, .foot__bottom { font: 400 12px/1.2 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: rgba(255, 255, 255, .5); }
+  .foot__big { display: inline-block; margin-top: 20px; font-size: clamp(48px, 8vw, 120px); line-height: .92; font-weight: 500; letter-spacing: -.05em; text-transform: uppercase; transition: opacity .2s; }
+  .foot__cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 96px; padding-top: 32px; border-top: 1px solid rgba(255, 255, 255, .14); }
+  .foot__h { display: block; margin-bottom: 18px; }
+  .foot__cols a { display: table; margin-bottom: 10px; font-size: 17px; line-height: 1.35; transition: opacity .2s; }
+  .foot a:hover { opacity: .55; }
+  .foot__bottom { display: flex; justify-content: space-between; gap: 24px; margin-top: 96px; }
+  @media (max-width: 760px) {
+    .foot { margin-top: 110px; padding: 64px 16px 28px; }
+    .foot__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 16px; margin-top: 64px; }
+    .foot__bottom { margin-top: 64px; }
+  }
+  /* 13.12 Саша, как в VK: текст на 30 % уже (1040 → 728), подписи под картинками — тоже, по краю текста.
+     Картинки, таблицы и карточки персон остаются 1040 */
+  section > .col > :not(.personas):not(.tbl) { max-width: 728px; margin-left: auto; margin-right: auto; }
+  figcaption { max-width: 728px; margin-left: auto; margin-right: auto; }
+  /* первая картинка — сразу под шапкой, текст «О продукте» — под ней (как в VK) */
+  figure.cover { margin-top: 64px; }
+  @media (max-width: 760px) { figure.cover { margin-top: 40px; } }
+  /* тёмная тема в кейсах (13.12): кнопка и цвета — как на главной, выбор общий с главной (localStorage «theme»).
+     Доски, обложки и анимации остаются светлыми — как в Figma */
+  .pill.theme { width: 44px; padding: 0; justify-content: center; border: 0; color: inherit; font: inherit; cursor: pointer; }
+  .theme svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .theme .moon, [data-theme="dark"] .theme .sun { display: none; }
+  [data-theme="dark"] .theme .moon { display: block; }
+  @media (max-width: 760px) { .pill.theme { width: 38px; } .theme svg { width: 20px; height: 20px; } }
+  :root[data-theme="dark"] {
+    --bg: #0E0E0E;
+    --ink: #F2F2EF;
+    --text: #CFCFCA;
+    --muted: #8A8A85;
+    --line: rgba(255, 255, 255, .12);
+    --pill: #1E1E1E;
+    color-scheme: dark;
+  }
+  [data-theme="dark"] .pill { background: rgba(30, 30, 30, .55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 0 0 1px rgba(0, 0, 0, .3); }
+  [data-theme="dark"] .pill:hover { background: rgba(52, 52, 52, .75); }
+  [data-theme="dark"] .foot { background: #171717; border-top: 1px solid rgba(255, 255, 255, .06); }
+  [data-theme="dark"] .toc a::before { background: rgba(255, 255, 255, .25); }
+  [data-theme="dark"] .toc a.on::before { background: var(--ink); }
+  [data-theme="dark"] figure img, [data-theme="dark"] figure video { background: #1C1C1C; } /* подложка, пока грузится картинка */
+  [data-theme="dark"] .persona { background: #1C1C1C; }
+  [data-theme="dark"] .note p { color: #121212; } /* выноска остаётся жёлтой, текст на ней — тёмный */
+  [data-theme="dark"] .note li { color: #2A2A28; }
+  [data-theme="dark"] code { background: rgba(255, 255, 255, .08); }
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Навигация">
+  <div>
+    <a class="pill" href="../">Александр Крапивин</a>
+    <a class="pill hide-m" href="../#cases">Кейсы</a>
+    <a class="pill hide-m" href="../#experience">Обо мне</a>
+  </div>
+  <div>
+    <button class="pill theme" type="button" aria-label="Включить тёмную тему"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 4.5V2.75M12 21.25V19.5M4.5 12H2.75M21.25 12H19.5M6.7 6.7 5.46 5.46M18.54 18.54 17.3 17.3M6.7 17.3l-1.24 1.24M18.54 5.46 17.3 6.7"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+    <a class="pill contact" href="../assets/krapivin-cv.pdf" download="Крапивин Александр — резюме.pdf">Скачать резюме</a>
+    <a class="pill contact" href="https://t.me/kaa87" target="_blank" rel="noopener">Telegram</a>
+    <a class="pill contact" href="https://www.linkedin.com/in/alexander-krapivin-8b076125b/" target="_blank" rel="noopener">LinkedIn</a>
+    <a class="pill contact" href="https://www.behance.net/alex663767fb1e" target="_blank" rel="noopener">Behance</a>
+  </div>
+</nav>
+
+<nav class="toc" aria-label="Разделы кейса">
+  <a href="#intro"><span>Платёжная система, которой не было в телефоне</span></a>
+  <a href="#web"><span>Что переносим из веба</span></a>
+  <a href="#interviews"><span>Что рассказали пользователи</span></a>
+  <a href="#competitors"><span>Учились у российского финтеха</span></a>
+  <a href="#prototype"><span>Прототип прошёл три согласования</span></a>
+  <a href="#screens"><span>109 экранов, 9 сценариев</span></a>
+  <a href="#kit"><span>UI-кит</span></a>
+  <a href="#results"><span>Что изменилось</span></a>
+</nav>
+
+<main class="wrap">
+
+  <header class="head">
+  <div class="kicker"><span>06 / 06 · Кейс</span><span>Финтех · Мобильное приложение</span></div>
+  <h1 class="title">Global Unit Pay: Трансформация веб-версии в приложение</h1>
+  <div class="hero">
+    <p class="tagline">Платёжная система, у которой была только веб-версия, переехала в телефон за 25 рабочих дней вместе с разработкой.</p>
+    <dl class="meta">
+      <div><dt>Компания</dt><dd>Мир Цифровых Коммуникаций</dd></div>
+      <div><dt>Годы</dt><dd>2021–2022</dd></div>
+      <div><dt>Роль</dt><dd>Product Designer, один на проекте</dd></div>
+      <div><dt>Отрасль</dt><dd>Финтех, платежи</dd></div>
+    </dl>
+  </div>
+  </header>
+
+    <figure class="cover">
+      <a href="img/00 — обложка.jpg" target="_blank"><img src="img/00 — обложка.jpg" width="1920" height="1185" alt="Пять экранов приложения Global Unit Pay"></a>
+      <figcaption>Перевод, страница карты, главный экран, история и личный кабинет.</figcaption>
+    </figure>
+
+  <section id="intro">
+    <div class="col">
+      <h2>Платёжная система, которой не было в телефоне</h2>
+      <p>Global Unit Pay — платёжная платформа: платёжные карты, бесплатные внутренние переводы, обмен криптовалюты на фиат, операции B2B, B2C и C2C. У продукта была только веб-версия, а пользователи просили доступ к сервису со смартфона. Бизнес поставил задачу — сделать мобильное приложение.</p>
+      <p>Я был единственным дизайнером на проекте: разобрал веб-версию, провёл интервью и анализ конкурентов, собрал прототип и сделал чистовые макеты. Всё приложение вместе с разработкой сделали за 25 рабочих дней.</p>
+    </div>
+  </section>
+
+  <section id="web">
+    <div class="col">
+      <h2>Что переносим из веба</h2>
+      <p>Сначала я разобрал веб-версию: какие задачи в ней решают и что из этого нужно в телефоне. В приложение перенесли шесть разделов.</p>
+      <div class="rows rows--words">
+        <div class="row"><b>Вход</b><span>Регистрация, повторный вход, восстановление пароля.</span></div>
+        <div class="row"><b>Главный экран</b><span>Все карты и счета с переходом в каждый.</span></div>
+        <div class="row"><b>Страница карты</b><span>Выпуск новой карты, переводы, пополнение, история платежей.</span></div>
+        <div class="row"><b>Переводы</b><span>SEPA, международный, внутренний, обмен валют, депозит.</span></div>
+        <div class="row"><b>История</b><span>Список транзакций, фильтры, сортировка, подробности операции.</span></div>
+        <div class="row"><b>Личный кабинет</b><span>Личные данные и их редактирование, язык, номера телефонов, сессии.</span></div>
+      </div>
+    </div>
+    <figure>
+      <a href="img/исследование 02 — веб-версия.jpg" target="_blank"><img src="img/исследование 02 — веб-версия.jpg" width="1720" height="1050" alt="Веб-версия Global Unit Pay: счета, криптоактивы, последние операции" loading="lazy"></a>
+      <figcaption>Веб-версия до приложения: счета, криптоактивы и таблица операций на одном экране. Её делал не я — экран воссоздан по архивным материалам сайта.</figcaption>
+    </figure>
+  </section>
+
+  <section id="interviews">
+    <div class="col">
+      <h2>Что рассказали пользователи</h2>
+      <p>Я провёл 12 глубинных интервью с пользователями веб-версии.</p>
+      <div class="rows rows--words">
+        <div class="row"><b>Баланс и платежи</b><span>Чаще всего смотрят баланс и историю, делают быстрые платежи, добавляют карты и управляют способами оплаты. Эти функции — в приоритете приложения.</span></div>
+        <div class="row"><b>История с фильтрами</b><span>Её нужно открывать быстро и фильтровать по дате, статусу и типу операции.</span></div>
+        <div class="row"><b>Меньше шагов</b><span>От приложения ждут, что оно будет проще веба: минимум шагов до баланса и платежа.</span></div>
+        <div class="row"><b>Всегда под рукой</b><span>С приложением в сервис будут заходить чаще — компьютер не всегда рядом.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="competitors">
+    <div class="col">
+      <h2>Учились у российского финтеха</h2>
+      <p>Для визуала и паттернов я взял приложения Альфы, Сбера и ВТБ: на тот момент российский финтех задавал мировую планку в мобильном банкинге. Сравнил их со сценариями нашего прототипа и вынес четыре вывода:</p>
+      <ol class="list">
+        <li><b>Навигация проще, чем в вебе.</b> Лишнее убрано, в центре — баланс, история и быстрые переводы.</li>
+        <li><b>Чёткая иерархия.</b> Минималистичный интерфейс не перегружает экран.</li>
+        <li><b>Минимум шагов до платежа.</b> Помогают шаблоны, избранные получатели и автозаполнение.</li>
+        <li><b>Главное — на главном экране.</b> Баланс и последние операции видны сразу.</li>
+      </ol>
+    </div>
+    <figure>
+      <a href="img/исследование 03 — Анализ_конкурентов.jpg" target="_blank"><img src="img/исследование 03 — Анализ_конкурентов.jpg" width="3120" height="2729" alt="Анализ конкурентов" loading="lazy"></a>
+      <figcaption>Сценарии прототипа рядом с Альфой, Сбером и ВТБ: вход, главная, переводы, карты, история, кабинет и чат.</figcaption>
+    </figure>
+  </section>
+
+  <section id="prototype">
+    <div class="col">
+      <h2>Прототип прошёл три согласования</h2>
+      <p>Чтобы проверить основные сценарии, я собрал функциональный прототип. Сначала согласовал его с продакт-менеджером, затем обсудил с разработчиками технические ограничения мобильной платформы и внёс правки. Финальную версию утвердил бизнес: проверили, что она отвечает целям бизнеса и потребностям пользователей.</p>
+    </div>
+    <figure>
+      <a href="img/исследование 04 — Функциональныи_протоип.jpg" target="_blank"><img src="img/исследование 04 — Функциональныи_протоип.jpg" width="3121" height="1420" alt="Функциональный прототип" loading="lazy"></a>
+      <figcaption>Функциональный прототип: от первого входа и пин-кода до переводов, истории, кабинета и чата.</figcaption>
+    </figure>
+  </section>
+
+  <section id="screens">
+    <div class="col">
+      <h2>109 экранов, 9 сценариев</h2>
+      <p>Чистовые макеты — со всеми состояниями: пустые и заполненные формы, шторки выбора, ввод с клавиатуры, экраны успеха и ошибки. Ниже — ключевые шаги каждого сценария. Интерфейс держится на пяти правилах:</p>
+      <ol class="list">
+        <li><b>Главное — сразу.</b> На главном экране общий баланс, быстрые действия, все карты, валютные и банковские счета.</li>
+        <li><b>Одна главная кнопка.</b> Основное действие на экране одно, кнопка у него золотая. Пока форма не заполнена, кнопка неактивна.</li>
+        <li><b>Сумма вводится всегда одинаково.</b> Цифровая клавиатура в нижней панели, над ней — комиссия и сумма зачисления ещё до подтверждения.</li>
+        <li><b>Выбор — в шторках.</b> Счёт, валюту, дату, тип и статус операции, язык выбирают в шторке поверх экрана.</li>
+        <li><b>У каждого сценария есть финал.</b> Экран успеха или ошибки с кнопкой «Готово».</li>
+      </ol>
+    </div>
+
+    <figure class="demo">
+      <div class="demo-box">
+        <div>
+          <p class="demo-kicker">Сценарий · Пополнение карты</p>
+          <ol class="steps">
+            <li><b>Карта на главном</b><small>Все карты и счета — на первом экране.</small></li>
+            <li><b>Top up</b><small>Пополнение — первое действие на странице карты.</small></li>
+            <li><b>Откуда и куда</b><small>Счёт и карта уже выбраны.</small></li>
+            <li><b>Сумма</b><small>Комиссия и сумма зачисления видны до подтверждения.</small></li>
+            <li><b>Подтверждение</b><small>Одна кнопка — и запрос ушёл.</small></li>
+            <li><b>Готово</b><small>Экран результата с суммой зачисления.</small></li>
+          </ol>
+        </div>
+        <div class="phone"><div class="port"><div class="stage" id="stage"></div></div></div>
+      </div>
+      <figcaption>Пополнение карты на макетах приложения: от главного экрана до результата.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/01 — Вход и регистрация.jpg" target="_blank"><img src="img/01 — Вход и регистрация.jpg" width="2259" height="1114" alt="Вход и регистрация" loading="lazy"></a>
+      <figcaption>Вход и регистрация: анкета, код для быстрого входа, вход по почте, восстановление пароля и повторный вход по коду.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/02 — Главный экран и страница карты.jpg" target="_blank"><img src="img/02 — Главный экран и страница карты.jpg" width="2259" height="1114" alt="Главный экран и страница карты" loading="lazy"></a>
+      <figcaption>Главный экран и страница карты: баланс и последние операции видны сразу, как просили на интервью. Реквизиты открываются прямо на карте, там же заморозка. Детали операции — в шторке поверх списка.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/03 — Заказ пластиковой карты.jpg" target="_blank"><img src="img/03 — Заказ пластиковой карты.jpg" width="2259" height="1114" alt="Заказ пластиковой карты" loading="lazy"></a>
+      <figcaption>Заказ пластиковой карты: стоимость с доставкой и адрес. Кнопка заказа активна только после согласия с условиями.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/04 — Вывод с карты.jpg" target="_blank"><img src="img/04 — Вывод с карты.jpg" width="2259" height="1114" alt="Вывод с карты" loading="lazy"></a>
+      <figcaption>Вывод с карты: откуда, куда и сумма — на одном экране, комиссия видна до подтверждения. Пополнение устроено так же — его показывает анимация выше.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/05 — Внутренние переводы и обмен валюты.jpg" target="_blank"><img src="img/05 — Внутренние переводы и обмен валюты.jpg" width="2259" height="2084" alt="Внутренние переводы и обмен валюты" loading="lazy"></a>
+      <figcaption>Все переводы — в разделе «Payments». Внутренний перевод по почте, телефону или User ID; ошибку в получателе поле подсвечивает сразу. Обмен евро, долларов и франков с пересчётом до подтверждения.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/06 — SEPA и международные переводы.jpg" target="_blank"><img src="img/06 — SEPA и международные переводы.jpg" width="2259" height="1114" alt="SEPA и международные переводы" loading="lazy"></a>
+      <figcaption>SEPA и международные переводы: обязательные поля сверху, необязательные — в шторках. Получателя можно сохранить, чтобы не вводить данные заново.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/07 — Депозиты.jpg" target="_blank"><img src="img/07 — Депозиты.jpg" width="2259" height="1114" alt="Депозиты" loading="lazy"></a>
+      <figcaption>Депозиты устроены так же, как переводы: та же форма, шторки и клавиатура суммы.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/08 — История транзакций.jpg" target="_blank"><img src="img/08 — История транзакций.jpg" width="2259" height="1114" alt="История транзакций" loading="lazy"></a>
+      <figcaption>История: фильтры по дате, счёту, типу и статусу. Выбранные фильтры видны над списком и снимаются одним касанием.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/09 — Личный кабинет.jpg" target="_blank"><img src="img/09 — Личный кабинет.jpg" width="2259" height="1114" alt="Личный кабинет" loading="lazy"></a>
+      <figcaption>Личный кабинет: профиль, язык, настройки уведомлений, смена пароля и вторая почта.</figcaption>
+    </figure>
+  </section>
+
+  <section id="kit">
+    <div class="col">
+      <h2>UI-кит для разработки</h2>
+      <p>Приложение делали за 25 рабочих дней вместе с разработкой, поэтому для разработчиков я быстро собрал UI-кит. Всё, что повторяется на экранах, вынесено в токены, стили и компоненты. Золотая кнопка берёт фон из <code>bg/accent</code>, подпись на ней — из <code>text/on-accent</code>. Цвет и отступы не нужно снимать с макета: у каждого значения есть имя.</p>
+      <p>Ключевые компоненты описаны как документация: из каких частей состоят, какого размера, какими токенами окрашены, какие у них состояния и где их применять.</p>
+      <div class="rows">
+        <div class="row"><b>36</b><span>цветовых токенов: фон, текст, иконки, границы и контролы.</span></div>
+        <div class="row"><b>27</b><span>текстовых стилей на одной гарнитуре Inter — от баланса на главном до подписи в таб-баре.</span></div>
+        <div class="row"><b>23</b><span>компонента и 38 состояний: кнопки, поля, переключатели, строки списков, навигация, клавиатуры, шторки.</span></div>
+        <div class="row"><b>36</b><span>иконок из одного набора Solar: заливные — у активной вкладки и на экранах результата.</span></div>
+      </div>
+    </div>
+    <figure>
+      <a href="img/10 — кит, токены и стили.jpg" target="_blank"><img src="img/10 — кит, токены и стили.jpg" width="2160" height="1692" alt="UI-кит: цветовые токены, типографика, скругления" loading="lazy"></a>
+      <figcaption>Основа кита: цвета названы по назначению, а не по оттенку. Рядом — основные текстовые стили и скругления.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/11 — кит, button.jpg" target="_blank"><img src="img/11 — кит, button.jpg" width="2160" height="1692" alt="UI-кит: кнопка — анатомия, размеры, типы" loading="lazy"></a>
+      <figcaption>Кнопка: анатомия, размеры и пять типов. Тип меняется одним свойством, золотая Primary — одна на экране.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/12 — кит, input.jpg" target="_blank"><img src="img/12 — кит, input.jpg" width="2160" height="1692" alt="UI-кит: поле ввода — анатомия и состояния" loading="lazy"></a>
+      <figcaption>Поле ввода: подпись всегда над значением, поэтому при вводе видно, что это за поле. Три состояния — пустое в фокусе, заполненное и с ошибкой.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/13 — кит, amount panel.jpg" target="_blank"><img src="img/13 — кит, amount panel.jpg" width="2160" height="1692" alt="UI-кит: панель ввода суммы — анатомия и правила" loading="lazy"></a>
+      <figcaption>Панель ввода суммы одна на всех 16 экранах: сумма с комиссией, кнопка «Далее» и своя клавиатура с запятой слева от нуля.</figcaption>
+    </figure>
+  </section>
+
+  <section id="results">
+    <div class="col">
+      <h2>Что изменилось</h2>
+      <div class="rows">
+        <div class="row"><b>1000+</b><span>скачиваний за первые три месяца после запуска.</span></div>
+        <div class="row"><b>+12%</b><span>retention за два месяца.</span></div>
+        <div class="row"><b>+17%</b><span>WAU — уникальных пользователей за неделю.</span></div>
+        <div class="row"><b>+14%</b><span>MAU — уникальных пользователей за месяц.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="next">
+    <div class="col">
+      <small>Следующий кейс</small>
+      <a class="big" href="../vk/">Сервисы VK</a>
+      <p>От дашбордов и сложных таблиц для руководства до витрины магазина.</p>
+      <a class="all" href="../#cases">← Все кейсы</a>
+    </div>
+  </footer>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__in">
+    <span class="foot__label">Связаться</span><br>
+    <a class="foot__big" href="https://t.me/kaa87" target="_blank" rel="noopener">Telegram</a>
+    <div class="foot__cols">
+      <div>
+        <span class="foot__h">Сайт</span>
+        <a href="../">Главная</a>
+        <a href="../#cases">Кейсы</a>
+        <a href="../#experience">Обо мне</a>
+      </div>
+      <div>
+        <span class="foot__h">Кейсы</span>
+        <a href="../vk/">Сервисы VK</a>
+        <a href="../remarks/">Замечания</a>
+        <a href="../multisearch/">Мульти-поиск</a>
+        <a href="../photoindustry/">Photoindustry</a>
+        <a href="../iyno/">IYNO</a>
+        <a href="../gup/">Global Unit Pay</a>
+      </div>
+      <div>
+        <span class="foot__h">Контакты</span>
+        <a href="https://t.me/kaa87" target="_blank" rel="noopener">Telegram</a>
+        <a href="https://www.linkedin.com/in/alexander-krapivin-8b076125b/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://www.behance.net/alex663767fb1e" target="_blank" rel="noopener">Behance</a>
+      </div>
+      <div>
+        <span class="foot__h">Резюме</span>
+        <a href="../assets/krapivin-cv.pdf" download="Крапивин Александр — резюме.pdf">Скачать PDF</a>
+        <a href="https://hh.ru/resume/20ac03e5ff09971fc40039ed1f787859566f76" target="_blank" rel="noopener">Резюме на hh.ru</a>
+      </div>
+    </div>
+    <div class="foot__bottom"><span>© 2026 Александр Крапивин</span><a href="#">Наверх ↑</a></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+  const set = i => links.forEach((a, j) => a.classList.toggle('on', j === i));
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) set(secs.indexOf(e.target));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  secs.forEach(s => s && io.observe(s));
+  set(0);
+  // оглавление появляется, когда шапка кейса ушла с экрана
+  const toc = document.querySelector('.toc');
+  new IntersectionObserver(([e]) => toc.classList.toggle('show', !e.isIntersecting))
+    .observe(document.querySelector('.hero'));
+  // и прячется над тёмным подвалом
+  new IntersectionObserver(([e]) => toc.classList.toggle('off', e.isIntersecting))
+    .observe(document.querySelector('.foot'));
+})();
+
+// Анимация: пользователь пополняет карту. Координаты — из макетов Figma (экран 375×812).
+(() => {
+  const stage = document.getElementById('stage');
+  if (!stage) return;
+  const box = stage.closest('.demo-box');
+  const steps = [...box.querySelectorAll('.steps li')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FILES = { main: '1-main', card: '2-card', topup: '3-topup', keypad: '4-keypad', amount: '5-amount', loading: '6-loading', success: '7-success' };
+  const scr = {};
+  for (const [k, f] of Object.entries(FILES)) {
+    const d = document.createElement('div');
+    d.className = 'scr';
+    const src = 'img/anim/' + f + '.png';
+    const bg = ' style="background-image:url(\'' + src + '\')"';
+    // при переходе едет только содержимое; статус-бар и таб-бар стоят на месте, как в iOS
+    d.innerHTML = '<div class="body"><img src="' + src + '" alt=""></div><div class="sb"' + bg + '></div>'
+      + (['main', 'card', 'topup'].includes(k) ? '<div class="tab"' + bg + '></div>' : '');
+    stage.appendChild(d);
+    scr[k] = d;
+  }
+  const amount = document.createElement('div'); amount.className = 'amount'; scr.keypad.appendChild(amount);
+  const spin = document.createElement('div'); spin.className = 'spin'; scr.loading.appendChild(spin);
+  const press = document.createElement('div'); press.className = 'press'; stage.appendChild(press);
+  const finger = document.createElement('div'); finger.className = 'finger'; finger.innerHTML = '<i></i><u></u>'; stage.appendChild(finger);
+
+  // масштаб экрана под ширину телефона
+  const port = stage.parentElement;
+  new ResizeObserver(() => { stage.style.transform = 'scale(' + port.clientWidth / 375 + ')'; }).observe(port);
+
+  // время идёт, только пока блок на экране
+  let visible = false;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: .3 }).observe(box);
+  const wait = ms => new Promise(res => {
+    let left = ms, last = performance.now();
+    const tick = t => { if (visible) left -= t - last; last = t; left <= 0 ? res() : requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+
+  let cur = null;
+  async function show(k, mode) {
+    const nu = scr[k], old = cur;
+    if (nu === old) return;
+    const T = reduce || !old ? 0 : (mode === 'push' ? 450 : 300);
+    const push = mode === 'push' && T;
+    const nb = nu.querySelector('.body'), ob = old && old.querySelector('.body');
+    nu.style.transition = nb.style.transition = 'none';
+    nb.style.transform = push ? 'translateX(100%)' : 'none';
+    nu.style.opacity = mode === 'fade' && T ? 0 : 1;
+    nu.style.zIndex = 2; if (old) old.style.zIndex = 1;
+    nu.classList.add('on');
+    void nu.offsetWidth;
+    const tr = 'transform ' + T + 'ms cubic-bezier(.2,.8,.2,1), opacity ' + T + 'ms ease';
+    nu.style.transition = nb.style.transition = tr;
+    nb.style.transform = 'none'; nu.style.opacity = 1;
+    if (push && ob) { ob.style.transition = tr; ob.style.transform = 'translateX(-30%)'; }
+    if (T) await wait(T + 30);
+    if (old) { old.classList.remove('on'); ob.style.transition = 'none'; ob.style.transform = 'none'; }
+    cur = nu;
+  }
+  const step = i => steps.forEach((li, j) => li.classList.toggle('on', j === i));
+  // курсор не ездит: касание просто появляется в точке клика
+  async function moveTo(x, y, ms = 650) {
+    finger.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    await wait(reduce ? 0 : ms);
+  }
+  async function tap(key) {
+    const [x, y] = finger.style.transform.match(/-?[\d.]+/g).map(Number);
+    if (!reduce) {
+      finger.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .55 }, { opacity: 0 }], { duration: 520 });
+      finger.querySelector('i').animate([{ transform: 'scale(1)' }, { transform: 'scale(.82)' }, { transform: 'scale(1)' }], { duration: 260 });
+      finger.querySelector('u').animate([{ transform: 'scale(1)', opacity: .8 }, { transform: 'scale(2.2)', opacity: 0 }], { duration: 500, easing: 'ease-out' });
+      if (key) { press.style.left = x + 'px'; press.style.top = y + 'px'; press.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }); }
+    }
+    await wait(260);
+  }
+
+  async function run() {
+    for (;;) {
+      amount.style.display = 'none'; spin.style.display = 'none';
+      await show('main', 'fade'); step(0);
+      await wait(1000);
+      await moveTo(190, 385); await tap();                 // Debit card •• 1229
+      await show('card', 'push'); step(1);
+      await wait(700);
+      await moveTo(59, 464); await tap();                  // Top up
+      await show('topup', 'push'); step(2);
+      await wait(1100);
+      await moveTo(150, 663); await tap();                 // панель суммы
+      await show('keypad', 'fade'); step(3);
+      await wait(500);
+      amount.textContent = '€0';
+      await moveTo(188, 589); await tap(true); amount.textContent = '€2'; amount.style.display = 'block';
+      await wait(250); await tap(true); amount.textContent = '€22';
+      await moveTo(187, 751, 450); await tap(true); amount.textContent = '€220';
+      await show('amount', 'fade'); amount.style.display = 'none';
+      await wait(1400); step(4);
+      await moveTo(331, 507); await tap();                 // стрелка «Продолжить»
+      spin.style.display = 'block'; await show('loading', 'fade');
+      await wait(1500);
+      await show('success', 'fade'); step(5);
+      await wait(1600);
+      await moveTo(187, 742); await tap();                 // Done
+      await wait(800);
+    }
+  }
+  run();
+})();
+</script>
+<script>
+  // тёмная тема: кнопка в шапке, выбор помнится и общий с главной
+  (() => {
+    const root = document.documentElement, btn = document.querySelector('.theme');
+    const apply = (dark) => {
+      if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+      btn.setAttribute('aria-label', dark ? 'Включить светлую тему' : 'Включить тёмную тему');
+    };
+    apply(root.dataset.theme === 'dark');
+    btn.addEventListener('click', () => {
+      const dark = root.dataset.theme !== 'dark';
+      apply(dark);
+      try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Александр Крапивин — продуктовый дизайнер</title>
+<meta name="description" content="Портфолио Александра Крапивина: продуктовый дизайн высоконагруженных B2B-систем и SaaS — финтех, строительство, маркетплейсы.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&family=IBM+Plex+Mono:wght@400&family=Inter:wght@700&display=swap" rel="stylesheet">
+<script>try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --ink: #121212;
+    --text: #2A2A28;
+    --muted: #6E6E6A;
+    --line: rgba(0, 0, 0, .1);
+    --pill: #E5E5E1;
+    --accent: #020DF5; /* синий: выделения в интро и круг «Смотреть кейс» */
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  body {
+    margin: 0; color: var(--ink); background-color: var(--bg);
+    font: 400 16px/1.5 "Onest", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 60px; }
+  .mono { font: 400 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+
+  /* Навигация — как в кейсах */
+  .nav { position: fixed; inset: 16px 32px auto; display: flex; justify-content: space-between; gap: 8px; z-index: 10; pointer-events: none; }
+  .nav > div { display: flex; gap: 8px; pointer-events: auto; }
+  /* капсулы шапки — прозрачное стекло: полупрозрачный белый + размытие того, что под ними; скругление ~ четверть высоты (по скриншоту Саши) */
+  .pill { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 10px; background: rgba(255, 255, 255, .42); -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), 0 0 0 1px rgba(0, 0, 0, .06); font-size: 16px; font-weight: 500; transition: background .2s; }
+  .pill:hover { background: rgba(255, 255, 255, .72); }
+  @media (max-width: 1220px) { .contact { display: none; } }
+
+  /* Первый экран: фото, имя, описание — по центру */
+  .hero { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 176px 24px 0; text-align: center; }
+  .ava { width: 168px; height: 168px; overflow: hidden; border-radius: 30%; background: #E8EAEE; }
+  .ava img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .lead { margin: 48px 0 0; max-width: 1040px; font-size: clamp(24px, 2.7vw, 38px); line-height: 1.3; font-weight: 400; letter-spacing: -.02em; color: var(--ink); text-wrap: pretty; }
+  .lead b { font-weight: 400; color: var(--accent); }
+  .lead .nw { white-space: nowrap; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero > * { animation: rise .9s cubic-bezier(.2, .7, .2, 1) both; }
+    .hero > :nth-child(2) { animation-delay: .08s; }
+    .hero > :nth-child(3) { animation-delay: .16s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  }
+
+  /* Разделы */
+  section { padding-top: 170px; scroll-margin-top: 40px; }
+  #cases { padding-top: 136px; }
+  .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 22px; margin-bottom: 48px; border-bottom: 1px solid var(--line); }
+  .sec-head--center { justify-content: center; text-align: center; }
+  h2 { margin: 0; font-size: 38px; line-height: 1.06; font-weight: 500; letter-spacing: -.025em; }
+
+  /* Кейсы */
+  .cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 88px 40px; }
+  .case { display: block; }
+  .case__img { aspect-ratio: 1.62; overflow: hidden; border-radius: 14px; background: #EBEBEB; }
+  .case__img > img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
+  .case:hover .case__img > img { transform: scale(1.03); }
+  /* по наведению — синий круг «Смотреть кейс», ходит за курсором по картинке (без JS стоит по центру) */
+  .case__img { position: relative; }
+  .case__cur { position: absolute; left: 50%; top: 50%; z-index: 1; display: grid; place-items: center; width: 104px; height: 104px; border-radius: 50%; background: var(--accent); color: #fff; text-align: center; font-size: 16px; line-height: 1.2; letter-spacing: -.01em; pointer-events: none; translate: -50% -50%; scale: 0; transition: scale .35s cubic-bezier(.2, .7, .2, 1); }
+  .case__img:hover .case__cur { scale: 1; }
+  @media (hover: hover) { .case__img { cursor: none; } }
+  @media (hover: none) { .case__cur { display: none; } }
+  /* изгиб картинок при прокрутке (приём mowa.studio): картинку рисует canvas под карточкой, полосками;
+     HTML-картинка прячется, только когда canvas уже нарисовал её. Отступ 64 px сверху и снизу — место под изгиб */
+  .case__fx { position: absolute; left: 0; top: -64px; z-index: -1; width: 100%; height: calc(100% + 128px); pointer-events: none; }
+  .case.gfx .case__img { overflow: visible; background: none; }
+  .case.gfx .case__img > img { opacity: 0; }
+  /* обложка GUP (12.12): средний телефон проигрывает «Пополнение карты» из кейса. Место телефона на картинке 1600×988 —
+     x 605, y 72, 389,7 × 844, скругление 41,6 px. Пока экраны не загрузились, слой скрыт: на картинке тот же первый кадр.
+     При изгибе слой двигает скрипт изгиба — вслед за картинкой на canvas */
+  .case__live { position: absolute; inset: 0; pointer-events: none; visibility: hidden; transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
+  .case__live.on { visibility: visible; }
+  .case:hover .case__live { transform: scale(1.03); }
+  .case.gfx .case__live { transition: none; }
+  .case__phone { position: absolute; overflow: hidden; }
+  .case__live--gup .case__phone { left: 37.8125%; top: 7.2874%; width: 24.3542%; height: 85.4251%; border-radius: 10.667% / 4.927%; background: #F2F3F5; }
+  .case__stage { position: absolute; left: 0; top: 0; width: 375px; height: 812px; transform-origin: 0 0; }
+  .case__stage .scr { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+  .case__stage .scr.on { visibility: visible; }
+  .case__stage .body { position: absolute; inset: 0; overflow: hidden; background: #F2F3F5; }
+  .case__stage .body img { display: block; width: 375px; height: auto; }
+  .case__stage .sb { position: absolute; left: 0; top: 0; width: 375px; height: 47px; background-size: 375px auto; background-position: 0 0; z-index: 3; }
+  .case__stage .tab { position: absolute; left: 0; bottom: 0; width: 375px; height: 82px; background-size: 375px auto; background-position: 0 100%; z-index: 3; }
+  .case__stage .amount { position: absolute; left: 14px; top: 466px; width: 110px; height: 42px; padding: 2px 0 0 2px; background: #fff; font: 700 32px/38px "Inter", sans-serif; letter-spacing: -.02em; color: #0F1115; display: none; }
+  .case__stage .spin { position: absolute; left: 166px; top: 384px; width: 44px; height: 44px; border-radius: 50%; background: #fff; display: none; }
+  .case__stage .spin::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; border: 4px solid #ECEEF1; border-top-color: #F6B32F; animation: gup-spin .8s linear infinite; }
+  @keyframes gup-spin { to { transform: rotate(360deg); } }
+  .case__stage .press { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; background: rgba(15, 17, 21, .1); opacity: 0; z-index: 5; }
+  .case__stage .finger { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 20; opacity: 0; }
+  .case__stage .finger i { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; background: rgba(22, 26, 58, .3); border: 2px solid rgba(255, 255, 255, .9); box-shadow: 0 2px 10px rgba(0, 0, 0, .25); }
+  .case__stage .finger u { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(22, 26, 58, .5); opacity: 0; }
+  /* обложка Мульти-поиска: экран телефона на картинке 1600×988 — светлая 1156,4 / 236,5, 304,6 × 659,5; тёмная 1152 / 236,2, 302,7 × 655,3 */
+  .case__live--multi .case__phone { left: 72.275%; top: 23.937%; width: 19.0375%; height: 66.751%; border-radius: 11.28% / 5.21%; background: #fff; }
+  [data-theme="dark"] .case__live--multi .case__phone { left: 72%; top: 23.907%; width: 18.919%; height: 66.326%; }
+  .case__live--multi .case__stage { width: 390px; height: 844px; }
+  .mscr { position: absolute; inset: 0; overflow: hidden; visibility: hidden; opacity: 0; transition: opacity .35s, visibility .35s; }
+  .mscr.on { visibility: visible; opacity: 1; }
+  .mpage { position: absolute; left: 0; top: 0; width: 390px; transition: transform .85s cubic-bezier(.3, .7, .2, 1); }
+  .mpage img { display: block; width: 390px; height: auto; }
+  .mfix { position: absolute; left: 0; z-index: 2; width: 390px; background-repeat: no-repeat; background-size: 390px auto; }
+  .mov { position: absolute; display: none; background-repeat: no-repeat; background-size: 390px auto; }
+  .mcnt { position: absolute; z-index: 3; display: none; align-items: center; justify-content: center; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #F0443A; color: #fff; font: 700 11px/14px "Inter", sans-serif; }
+  .mbar { position: absolute; z-index: 5; border-radius: 16px; background: #fff no-repeat 0 0 / 100% 100%; box-shadow: 0 6px 24px rgba(0, 0, 0, .16); opacity: 0; transform: translateY(140%); transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .25s; }
+  .mbar.on { opacity: 1; transform: none; }
+  .mdim { position: absolute; inset: 0; z-index: 6; background: rgba(24, 24, 31, .45); opacity: 0; transition: opacity .35s; }
+  .mdim.on { opacity: 1; }
+  .msheet { position: absolute; left: 0; z-index: 7; width: 390px; background-repeat: no-repeat; background-size: 390px auto; transform: translateY(102%); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+  .msheet.on { transform: none; }
+  .mpaste { position: absolute; z-index: 15; padding: 10px 16px; border-radius: 10px; background: #2C2C2E; color: #fff; font: 600 16px/1 "Inter", sans-serif; white-space: nowrap; opacity: 0; transform: translateY(-4px) scale(.96); transition: opacity .2s, transform .2s; }
+  .mpaste::after { content: ""; position: absolute; left: 50%; top: -6px; margin-left: -7px; border: 7px solid transparent; border-top: 0; border-bottom-color: #2C2C2E; }
+  .mpaste.on { opacity: 1; transform: none; }
+  .mtouch { position: absolute; z-index: 20; left: 0; top: 0; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(24, 24, 31, .3); border: 2px solid rgba(255, 255, 255, .9); box-shadow: 0 2px 10px rgba(0, 0, 0, .25); opacity: 0; }
+  .case__meta { display: flex; gap: 18px; margin-top: 22px; }
+  .case__meta b { font-weight: 400; color: var(--ink); }
+  .case__title { margin: 12px 0 0; max-width: 600px; font-size: 26px; line-height: 1.18; font-weight: 500; letter-spacing: -.02em; transition: color .2s; }
+  .case__desc { margin: 12px 0 0; max-width: 600px; font-size: 16px; line-height: 1.55; color: var(--muted); }
+  .case__more { display: inline-block; margin-top: 18px; font-size: 15px; font-weight: 500; border-bottom: 1px solid var(--line); transition: border-color .2s; }
+  .case:hover .case__more { border-color: var(--ink); }
+  .case__more i { display: inline-block; font-style: normal; transition: transform .25s; }
+  .case:hover .case__more i { transform: translateX(4px); }
+
+  /* Опыт */
+  .job { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; padding: 36px 0 40px; border-bottom: 1px solid var(--line); }
+  .job:first-child { padding-top: 0; }
+  /* слева (12.12, Саша): логотип → компания и роль → время работы; даты — текстом как роль (16 px, серый) */
+  .job__head { display: flex; align-items: center; gap: 20px; }
+  .job__logo { display: block; flex: none; width: 56px; height: 56px; border-radius: 14px; object-fit: cover; outline: 1px solid var(--line); outline-offset: -1px; }  /* тонкий контур — чтобы белая плитка Getalon не терялась на белом */
+  .job__when { margin: 20px 0 0; font-size: 16px; line-height: 1.45; color: var(--muted); }
+  .job__when span { white-space: nowrap; }  /* срок в скобках не рвём посередине */
+  .job .job__body > :first-child { margin-top: 0; }  /* правый столбец начинается вровень с логотипом */
+  .job h3 { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 500; letter-spacing: -.02em; }
+  .job h3 span { font-weight: 400; }
+  .job__role { margin: 6px 0 0; font-size: 16px; color: var(--muted); }
+  .job p.job__text { margin: 18px 0 0; max-width: 760px; font-size: 18px; line-height: 1.55; color: var(--text); }
+  details { margin-top: 22px; }
+  summary { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; font-size: 15px; font-weight: 500; user-select: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "+"; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #121212; color: #fff; font: 400 17px/1 "Onest", sans-serif; transition: transform .25s, background .2s; }
+  summary:hover::before { background: #3A3A38; }
+  details[open] summary::before { transform: rotate(45deg); }
+  .list { margin: 18px 0 0; padding: 0; max-width: 760px; list-style: none; }
+  .list li { position: relative; padding: 14px 0 14px 32px; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.55; color: var(--text); }
+  .list li::before { content: "—"; position: absolute; left: 0; top: 14px; color: var(--muted); }
+
+  /* Контакты */
+
+  @media (max-width: 900px) {
+    .wrap { padding: 0 16px; }
+    .nav { inset: 12px 12px auto; }
+    .pill { height: 38px; padding: 0 14px; border-radius: 9px; font-size: 14px; }
+    .hide-m { display: none; }
+    .hero { padding: 120px 20px 0; }
+    #cases { padding-top: 88px; }
+    .ava { width: 128px; height: 128px; }
+    .lead { margin-top: 32px; }
+    section { padding-top: 110px; }
+    h2 { font-size: 30px; }
+    .sec-head { margin-bottom: 32px; }
+    .cases { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+    .case__img { border-radius: 10px; }
+    .case__title { font-size: 22px; }
+    .job { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 28px 0 32px; }
+    .job__head { gap: 16px; }
+    .job__logo { width: 48px; height: 48px; border-radius: 12px; }
+    .job__when { margin-top: 16px; }
+    .job__side { margin-bottom: 8px; }
+    .job p.job__text { font-size: 16.5px; }
+    .list li { font-size: 16px; padding-left: 28px; }
+  }
+  /* переключатель темы (12.12, по скриншоту Саши): квадратная капсула в шапке слева от «Скачать резюме», солнце — светлая тема, луна — тёмная */
+  .pill.theme { width: 44px; padding: 0; justify-content: center; border: 0; color: inherit; font: inherit; cursor: pointer; }
+  .theme svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .theme .moon, [data-theme="dark"] .theme .sun { display: none; }
+  [data-theme="dark"] .theme .moon { display: block; }
+  @media (max-width: 900px) { .pill.theme { width: 38px; } .theme svg { width: 20px; height: 20px; } }
+  /* тёмная тема (12.12, из пробы «index — тёмная»): выбор помнится (localStorage «theme»); обложки — img/тёмные, на #1C1C1C */
+  :root[data-theme="dark"] {
+    --bg: #0E0E0E;
+    --ink: #F2F2EF;
+    --text: #CFCFCA;
+    --muted: #8A8A85;
+    --line: rgba(255, 255, 255, .12);
+    --pill: #1E1E1E;
+    --accent: #4F5BFF; /* синий светлее: #020DF5 на чёрном почти не читается */
+    color-scheme: dark;
+  }
+  [data-theme="dark"] .pill { background: rgba(30, 30, 30, .55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 0 0 1px rgba(0, 0, 0, .3); }
+  [data-theme="dark"] .pill:hover { background: rgba(52, 52, 52, .75); }
+  [data-theme="dark"] .ava { background: #1C1C1C; }
+  [data-theme="dark"] .case__img { background: #1C1C1C; }
+  [data-theme="dark"] summary::before { background: var(--ink); color: #0E0E0E; }
+  [data-theme="dark"] summary:hover::before { background: #BDBDB8; }
+  [data-theme="dark"] .foot { background: #171717; border-top: 1px solid rgba(255, 255, 255, .06); }
+  /* Подвал сайта (12.12): один на всех страницах — контакты, кейсы, резюме */
+  .foot { margin-top: 160px; padding: 96px 60px 36px; background: var(--ink); color: #fff; }
+  .foot__in { max-width: 1320px; margin: 0 auto; }
+  .foot__label, .foot__h, .foot__bottom { font: 400 12px/1.2 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: rgba(255, 255, 255, .5); }
+  .foot__big { display: inline-block; margin-top: 20px; font-size: clamp(48px, 8vw, 120px); line-height: .92; font-weight: 500; letter-spacing: -.05em; text-transform: uppercase; transition: opacity .2s; }
+  .foot__cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 96px; padding-top: 32px; border-top: 1px solid rgba(255, 255, 255, .14); }
+  .foot__h { display: block; margin-bottom: 18px; }
+  .foot__cols a { display: table; margin-bottom: 10px; font-size: 17px; line-height: 1.35; transition: opacity .2s; }
+  .foot a:hover { opacity: .55; }
+  .foot__bottom { display: flex; justify-content: space-between; gap: 24px; margin-top: 96px; }
+  @media (max-width: 760px) {
+    .foot { margin-top: 110px; padding: 64px 16px 28px; }
+    .foot__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 16px; margin-top: 64px; }
+    .foot__bottom { margin-top: 64px; }
+  }
+</style>
+</head>
+<body id="top">
+
+<nav class="nav" aria-label="Навигация">
+  <div>
+    <a class="pill" href="#top">Александр Крапивин</a>
+    <a class="pill hide-m" href="#cases">Кейсы</a>
+    <a class="pill hide-m" href="#experience">Обо мне</a>
+  </div>
+  <div>
+    <button class="pill theme" type="button" aria-label="Включить тёмную тему"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 4.5V2.75M12 21.25V19.5M4.5 12H2.75M21.25 12H19.5M6.7 6.7 5.46 5.46M18.54 18.54 17.3 17.3M6.7 17.3l-1.24 1.24M18.54 5.46 17.3 6.7"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+    <a class="pill contact" href="assets/krapivin-cv.pdf" download="Крапивин Александр — резюме.pdf">Скачать резюме</a>
+    <a class="pill contact" href="https://t.me/kaa87" target="_blank" rel="noopener">Telegram</a>
+    <a class="pill contact" href="https://www.linkedin.com/in/alexander-krapivin-8b076125b/" target="_blank" rel="noopener">LinkedIn</a>
+    <a class="pill contact" href="https://www.behance.net/alex663767fb1e" target="_blank" rel="noopener">Behance</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="ava"><img src="img/ava-square.jpg" width="420" height="420" alt="Александр Крапивин"></div>
+  <h1 class="lead">Привет! Меня зовут <b>Александр</b>, я <b>продуктовый дизайнер</b>. Специализируюсь на <b>высоконагруженных</b> <b class="nw">B2B-системах</b> и <b class="nw">SaaS-решениях</b>. Мой фокус — проектирование архитектуры и интерфейсов для <b>высоконагруженных продуктов</b> в <b>финтехе</b>, <b>строительстве</b> и <b>маркетплейсах</b>.</h1>
+</header>
+
+<main class="wrap">
+
+  <section id="cases">
+    <div class="sec-head sec-head--center"><h2>Мои кейсы</h2></div>
+    <div class="cases">
+      <a class="case" href="vk/">
+        <div class="case__img"><img src="img/01 — VK.jpg" data-dark="img/тёмные/01 — VK.jpg" width="1600" height="988" alt="Проектирование внутренних сервисов VK"><span class="case__cur" aria-hidden="true">Смотреть<br>кейс</span></div>
+        <div class="case__meta mono"><b>01</b><span>VK · 2026</span></div>
+        <h3 class="case__title">Проектирование внутренних сервисов VK</h3>
+        <p class="case__desc">От дашбордов и сложных таблиц для руководства до витрины магазина.</p>
+        <span class="case__more">Смотреть кейс <i>→</i></span>
+      </a>
+      <a class="case" href="remarks/">
+        <div class="case__img" data-anim="zam"><img src="img/02 — Замечания.jpg" data-dark="img/тёмные/02 — Замечания.jpg" width="1600" height="988" alt="Проектирование модуля «Замечания»"><span class="case__cur" aria-hidden="true">Смотреть<br>кейс</span></div>
+        <div class="case__meta mono"><b>02</b><span>Синапс · 2024–2026</span></div>
+        <h3 class="case__title">Проектирование модуля «Замечания»</h3>
+        <p class="case__desc">Модуль связывает реальную стройку с цифровой: позволяет прикреплять замечания прямо к элементам 3D тура и на их основе автоматически генерировать строгую нормативную отчетность.</p>
+        <span class="case__more">Смотреть кейс <i>→</i></span>
+      </a>
+      <a class="case" href="multisearch/">
+        <div class="case__img"><img src="img/04 — Мультипоиск.jpg" data-dark="img/тёмные/04 — Мультипоиск.jpg" width="1600" height="988" alt="Мульти-поиск для маркетплейса автозапчастей" loading="lazy"><div class="case__live case__live--multi" aria-hidden="true"><div class="case__phone"><div class="case__stage"></div></div></div><span class="case__cur" aria-hidden="true">Смотреть<br>кейс</span></div>
+        <div class="case__meta mono"><b>03</b><span>Getalon · 2023–2024</span></div>
+        <h3 class="case__title">Мульти-поиск для маркетплейса автозапчастей</h3>
+        <p class="case__desc">Переработка ключевого сценария подбора деталей. Спроектировал сложную систему поиска, чтобы снизить когнитивную нагрузку пользователей, уменьшить процент ошибок при подборе и повысить конверсию в заказ.</p>
+        <span class="case__more">Смотреть кейс <i>→</i></span>
+      </a>
+      <a class="case" href="photoindustry/">
+        <div class="case__img"><img src="img/03 — Photoindustry.jpg" data-dark="img/тёмные/03 — Photoindustry.jpg" width="1600" height="988" alt="Редизайн агрегатора Photoindustry" loading="lazy"><span class="case__cur" aria-hidden="true">Смотреть<br>кейс</span></div>
+        <div class="case__meta mono"><b>04</b><span>Photoindustry</span></div>
+        <h3 class="case__title">Редизайн агрегатора Photoindustry</h3>
+        <p class="case__desc">Агрегатор для организации съемочного процесса под ключ. Платформа объединяет поиск специалистов (от фотографов до стилистов) и аренду локаций, оборудования и одежды.</p>
+        <span class="case__more">Смотреть кейс <i>→</i></span>
+      </a>
+      <a class="case" href="iyno/">
+        <div class="case__img"><img src="img/05 — IYNO.jpg" data-dark="img/тёмные/05 — IYNO.jpg" width="1600" height="988" alt="IYNO: Экосистема для стройки. Развитие BIM-продукта полного цикла" loading="lazy"><span class="case__cur" aria-hidden="true">Смотреть<br>кейс</span></div>
+        <div class="case__meta mono"><b>05</b><span>IYNO · 2022–2023</span></div>
+        <h3 class="case__title">IYNO: Экосистема для стройки. Развитие BIM-продукта полного цикла</h3>
+        <p class="case__desc">Развитие SaaS-решения для управления стройкой полного цикла. Превратил запутанные строительные процессы и массивы BIM-данных в понятный рабочий инструмент. Спроектировал сложную систему реестров и реализовал интерфейсные решения, доказавшие свою эффективность в цифрах.</p>
+        <span class="case__more">Смотреть кейс <i>→</i></span>
+      </a>
+      <a class="case" href="gup/">
+        <div class="case__img"><img src="img/06 — GUP.jpg" data-dark="img/тёмные/06 — GUP.jpg" width="1600" height="988" alt="Global Unit Pay: Трансформация веб-версии в приложение" loading="lazy"><div class="case__live case__live--gup" aria-hidden="true"><div class="case__phone"><div class="case__stage"></div></div></div><span class="case__cur" aria-hidden="true">Смотреть<br>кейс</span></div>
+        <div class="case__meta mono"><b>06</b><span>Мир Цифровых Коммуникаций · 2021–2022</span></div>
+        <h3 class="case__title">Global Unit Pay: Трансформация веб-версии в приложение</h3>
+        <p class="case__desc">Проектирование мобильного FinTech-приложения на базе веб-версии. Полный цикл продуктовой работы: от анализа текущего интерфейса и глубинных интервью до финальных прототипов и оценки результатов.</p>
+        <span class="case__more">Смотреть кейс <i>→</i></span>
+      </a>
+    </div>
+  </section>
+
+  <section id="experience">
+    <div class="sec-head"><h2>Опыт работы</h2><span class="mono">2021 — сейчас</span></div>
+    <div class="jobs">
+      <article class="job">
+        <div class="job__side">
+          <div class="job__head">
+            <img class="job__logo" src="img/logos/vk.svg" width="56" height="56" alt="">
+            <div>
+              <h3>VK <span>(аутстафф Pragmatica)</span></h3>
+              <p class="job__role">Senior Product Designer</p>
+            </div>
+          </div>
+          <p class="job__when">Апрель 2026 — по настоящее время <span>(8 месяцев)</span></p>
+        </div>
+        <div class="job__body">
+          <p class="job__text">Внутренние B2B-продукты и e-commerce решения. Фокус — проектирование и развитие сложных корпоративных систем, полнофункциональных личных кабинетов и административных панелей.</p>
+          <details>
+            <summary>Ключевые задачи и процессы</summary>
+            <ul class="list">
+              <li>Спроектировал и оптимизировал интерфейсы для B2B e-commerce, личных кабинетов и админок, сделав сложные пользовательские флоу более понятными и интуитивными.</li>
+              <li>Выстроил плотное взаимодействие со стейкхолдерами: собирал и анализировал бизнес-требования, проводил презентации и аргументированно защищал предлагаемые дизайн-решения.</li>
+              <li>Наладил тесное сотрудничество с командами разработки: готовил макеты к передаче, проводил дизайн-ревью (авторский надзор) и помогал находить компромиссы между идеальным UX и техническими ограничениями.</li>
+              <li>Упростил работу пользователей с большими массивами данных, переработав навигацию, системы фильтрации и логику взаимодействия с таблицами и реестрами.</li>
+              <li>Улучшил пользовательский опыт при работе с документацией и сложными формами за счет оптимизации модальных окон и внедрения удобных паттернов ввода данных.</li>
+            </ul>
+          </details>
+        </div>
+      </article>
+      <article class="job">
+        <div class="job__side">
+          <div class="job__head">
+            <img class="job__logo" src="img/logos/sinaps.svg" width="56" height="56" alt="">
+            <div>
+              <h3>Синапс</h3>
+              <p class="job__role">Senior Product Designer</p>
+            </div>
+          </div>
+          <p class="job__when">Октябрь 2024 — Апрель 2026 <span>(1 год и 7 месяцев)</span></p>
+        </div>
+        <div class="job__body">
+          <p class="job__text">B2B-платформа для управления строительными проектами. Фокус продукта — создание полных цифровых двойников объектов на основе интеграции высокоточного 3D-сканирования и BIM-моделей.</p>
+          <details>
+            <summary>Результаты и ключевые решения</summary>
+            <ul class="list">
+              <li>Ускорил оформление строительной документации на 37% (замечания, задачи) за счет оптимизации флоу, внедрения предзаполнения полей и переработки модальных окон.</li>
+              <li>Снизил количество обращений в техподдержку на 31% (за первый месяц после релиза). Результат достигнут за счет внедрения единого интерфейсного каркаса и перевода сложной логики (CRUD-реестры, карточки) на привычные для пользователей B2B-паттерны.</li>
+              <li>Сократил время на разработку новых фич на 30%. Собрал с нуля UI-kit (базовая сетка, типографика, компоненты) и внедрил гайдлайны, что избавило команду от разрозненности в интерфейсах.</li>
+              <li>Повысил метрику CSAT (Индекс удовлетворённости клиентов) на 28% (по результатам опросов). Добился этого за счет визуальной разгрузки перегруженных экранов, переработки навигации и внедрения удобной системы фильтрации, что позволило инженерам находить нужную документацию в разы быстрее.</li>
+              <li>Развитие дизайн-команды: курировал работу младшего дизайнера. Обучил специфике проектирования сложных B2B-интерфейсов в строительной сфере, за пол года вывел на уровень самостоятельного ведения минорных продуктовых фич.</li>
+              <li>Спроектировал модуль «Рабочее пространство»: бесшовно объединил 3D-плеер и основной функционал. Это позволило клиентам просматривать 3D-туры и работать с документами на одном экране, без перехода в сторонние приложения.</li>
+            </ul>
+          </details>
+        </div>
+      </article>
+      <article class="job">
+        <div class="job__side">
+          <div class="job__head">
+            <img class="job__logo" src="img/logos/getalon.svg" width="56" height="56" alt="">
+            <div>
+              <h3>Getalon</h3>
+              <p class="job__role">Senior Product Designer</p>
+            </div>
+          </div>
+          <p class="job__when">Июнь 2023 — Октябрь 2024 <span>(1 год и 5 месяцев)</span></p>
+        </div>
+        <div class="job__body">
+          <p class="job__text">B2B-маркетплейс запчастей для спецтехники. Спроектировали умный мультипоиск по артикулам и «конкурентный лист»: ручной поиск поставщиков превратился в автоматизированный тендер, который экономит бизнесу время и бюджет.</p>
+          <details>
+            <summary>Результаты и ключевые решения</summary>
+            <ul class="list">
+              <li>Увеличил конверсию в успешный заказ (продажи запчастей выросли на 21%) и снизил процент отказов на 19%. Добился этого за счет полного редизайна навигации и упрощения процесса оформления заказа.</li>
+              <li>Увеличил средний чек на 18%. Спроектировал функционал «Конкурентный лист», который позволил B2B-клиентам удобно сравнивать цены разных поставщиков на одном экране.</li>
+              <li>Сократил время поиска запчастей на 27% и ускорил формирование корзины на 41%. Спроектировал уникальный сценарий «Мульти-поиска» и провел глубокую оптимизацию тяжелого каталога.</li>
+              <li>С нуля выстроил дизайн-процессы в продукте. Пришел в проект на стадии полного отсутствия UI-kit : собрал полноценную дизайн-систему, наладил пайплайн передачи макетов в разработку и взял наставничество над младшим дизайнером.</li>
+              <li>Развитие дизайн-команды: курировал работу младшего дизайнера. Обучил специфике проектирования сложных B2B-интерфейсов в сфере маркетплейсов, за пол года вывел на уровень самостоятельного ведения минорных продуктовых фич.</li>
+            </ul>
+          </details>
+        </div>
+      </article>
+      <article class="job">
+        <div class="job__side">
+          <div class="job__head">
+            <img class="job__logo" src="img/logos/iyno.svg" width="56" height="56" alt="">
+            <div>
+              <h3>IYNO</h3>
+              <p class="job__role">Senior Product Designer</p>
+            </div>
+          </div>
+          <p class="job__when">Апрель 2022 — Июнь 2023 <span>(1 год и 3 месяца)</span></p>
+        </div>
+        <div class="job__body">
+          <p class="job__text">B2B-платформа для цифрового управления строительством на основе точных BIM-данных. Новаторский продукт на рынке, не имеющий прямых аналогов.</p>
+          <details>
+            <summary>Результаты и ключевые решения</summary>
+            <ul class="list">
+              <li>Увеличил конверсию в годовую подписку с 9% до 23% (Customer Retention Rate среди пользователей демо-версии). Так как продукт был первопроходцем, я исследовал смежные индустрии и проектировал уникальные сценарии работы с BIM-данными с нуля, без опоры на готовые шаблоны.</li>
+              <li>Вырастил удовлетворенность пользователей (CSAT) с 42% до 72%. Провел глубокий редизайн сложных модулей высоконагруженной системы: спроектировал многоуровневые реестры (CRUD-функционал) и карточки документов со связями между 3D-моделями.</li>
+              <li>Сократил время выполнения ключевых задач на 27%. Оптимизировал алгоритмы и интерфейсы, снизив когнитивную нагрузку при работе с тяжелыми строительными данными.</li>
+              <li>Снизил нагрузку на службу поддержки на 28% по своим модулям. Интерфейс стал интуитивно понятным, что избавило пользователей от необходимости обращаться за помощью при выполнении рутинных операций.</li>
+            </ul>
+          </details>
+        </div>
+      </article>
+      <article class="job">
+        <div class="job__side">
+          <div class="job__head">
+            <img class="job__logo" src="img/logos/mck.svg" width="56" height="56" alt="">
+            <div>
+              <h3>ООО «Мир Цифровых Коммуникаций»</h3>
+              <p class="job__role">Product Designer</p>
+            </div>
+          </div>
+          <p class="job__when">Апрель 2021 — Апрель 2022 <span>(1 год и 1 месяц)</span></p>
+        </div>
+        <div class="job__body">
+          <p class="job__text">Разработка экосистем для международных компаний: финтех-продукты (платежные системы) и сложные образовательные платформы (EdTech).</p>
+          <details>
+            <summary>Результаты и ключевые решения</summary>
+            <ul class="list">
+              <li>Увеличил базу пользователей на 12% за первый месяц. Спроектировал с нуля интерфейс нативного мобильного финтех-приложения Global Unit Pay. Защитил концепцию и выдал готовый к разработке дизайн в жесткие сроки (за 25 рабочих дней).</li>
+              <li>Снизил количество обращений в техподдержку на 32% (за первый месяц после релиза). Спроектировал личный кабинет преподавателя «Академии Частного Инвестора», что позволило бизнесу отказаться от сторонней платформы (GetCourse) и перевести проверку ДЗ, тесты и вебинары в собственную, полностью контролируемую экосистему.</li>
+              <li>Вырастил удовлетворенность пользователей (CSAT) с 47% до 59%. Разработал личный кабинет студента, упростив навигацию по учебным материалам и дашбордам с инвестициями.</li>
+            </ul>
+          </details>
+        </div>
+      </article>
+    </div>
+  </section>
+
+
+</main>
+
+<footer class="foot">
+  <div class="foot__in">
+    <span class="foot__label">Связаться</span><br>
+    <a class="foot__big" href="https://t.me/kaa87" target="_blank" rel="noopener">Telegram</a>
+    <div class="foot__cols">
+      <div>
+        <span class="foot__h">Сайт</span>
+        <a href="./">Главная</a>
+        <a href="./#cases">Кейсы</a>
+        <a href="./#experience">Обо мне</a>
+      </div>
+      <div>
+        <span class="foot__h">Кейсы</span>
+        <a href="vk/">Сервисы VK</a>
+        <a href="remarks/">Замечания</a>
+        <a href="multisearch/">Мульти-поиск</a>
+        <a href="photoindustry/">Photoindustry</a>
+        <a href="iyno/">IYNO</a>
+        <a href="gup/">Global Unit Pay</a>
+      </div>
+      <div>
+        <span class="foot__h">Контакты</span>
+        <a href="https://t.me/kaa87" target="_blank" rel="noopener">Telegram</a>
+        <a href="https://www.linkedin.com/in/alexander-krapivin-8b076125b/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://www.behance.net/alex663767fb1e" target="_blank" rel="noopener">Behance</a>
+      </div>
+      <div>
+        <span class="foot__h">Резюме</span>
+        <a href="assets/krapivin-cv.pdf" download="Крапивин Александр — резюме.pdf">Скачать PDF</a>
+        <a href="https://hh.ru/resume/20ac03e5ff09971fc40039ed1f787859566f76" target="_blank" rel="noopener">Резюме на hh.ru</a>
+      </div>
+    </div>
+    <div class="foot__bottom"><span>© 2026 Александр Крапивин</span><a href="#">Наверх ↑</a></div>
+  </div>
+</footer>
+
+<script>
+  // тёмная тема: кнопка в шапке, выбор помнится. Обложки берутся из img/тёмные (data-dark у картинки),
+  // подложку живой анимации Замечаний скрипт ниже берёт из темы сам
+  (() => {
+    const root = document.documentElement, btn = document.querySelector('.theme');
+    const covers = [...document.querySelectorAll('.case__img > img[data-dark]')];
+    covers.forEach((i) => { i.dataset.light = i.getAttribute('src'); });
+    const apply = (dark) => {
+      if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+      covers.forEach((i) => { const s = dark ? i.dataset.dark : i.dataset.light; if (i.getAttribute('src') !== s) i.setAttribute('src', s); });
+      btn.setAttribute('aria-label', dark ? 'Включить светлую тему' : 'Включить тёмную тему');
+    };
+    apply(root.dataset.theme === 'dark');
+    btn.addEventListener('click', () => {
+      const dark = root.dataset.theme !== 'dark';
+      apply(dark);
+      try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+    });
+  })();
+
+  // изгиб картинок кейсов от скорости прокрутки (как на mowa.studio): середина картинки обгоняет края —
+  // чем быстрее скролл, тем сильнее (до 14 px). Ещё картинки сужаются — промежутки между карточками растут:
+  // уже на средней скорости ~2 %, на быстрой до 3 %;
+  // и чуть расходятся от центра экрана. Рисуем на canvas вертикальными полосками по 3 px.
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // сила — четверть от первой версии: сначала Саша «слишком сильно» (−50 %), 12.12 «уменьшим» — ещё вдвое.
+    // Изгиб до 7 px, сужение до 1,5 % по ширине и 1,25 % по высоте, расхождение от центра — вдвое меньше.
+    // SQV тоже вдвое: сжатие набирается на той же скорости прокрутки, что и раньше
+    const M = 64, MAXB = 7, K = .15, SQX = .015, SQY = .0125, SQV = 4, SPREAD = .009, STRIP = 3, ZOOM = 1.03;
+    const items = [...document.querySelectorAll('.case')].map((card) => {
+      const box = card.querySelector('.case__img'), img = box.querySelector(':scope > img');
+      const cv = document.createElement('canvas');
+      cv.className = 'case__fx'; cv.setAttribute('aria-hidden', 'true'); box.prepend(cv);
+      const it = { card, box, img, cv, ctx: cv.getContext('2d'), zoom: 1, hover: false, sig: '', rad: 0, live: box.querySelector('.case__live') };
+      img.addEventListener('load', () => { it.sig = ''; });   // сменили тему — новая обложка загрузилась
+      card.addEventListener('mouseenter', () => { it.hover = true; });
+      card.addEventListener('mouseleave', () => { it.hover = false; });
+      return it;
+    });
+    let v = 0, lastY = scrollY, lastT = 0, raf = 0, near = false;
+
+    function draw(it, bend, T, vh, dt) {
+      const { box, cv, ctx } = it;
+      // источник — картинка или живой canvas (обложка Замечаний кладёт его в box.liveSrc, номер кадра — liveSrc.tick)
+      const img = box.liveSrc || it.img;
+      if (img === it.img && (!img.complete || !img.naturalWidth)) return;
+      const r = box.getBoundingClientRect();
+      if (r.bottom < -M - 200 || r.top > vh + M + 200 || !r.width) return;
+      const zt = it.hover ? ZOOM : 1;
+      it.zoom += (zt - it.zoom) * (1 - Math.exp(-dt * 6));
+      if (Math.abs(zt - it.zoom) < .0004) it.zoom = zt;
+      const w = r.width, h = r.height, k = Math.min(devicePixelRatio || 1, 2);
+      const shift = (vh / 2 - (r.top + h / 2)) * T * SPREAD;  // T — сила сжатия 0…1
+      const sig = [w, h, k, bend.toFixed(2), T.toFixed(4), shift.toFixed(1), it.zoom.toFixed(4), img.tick || 0].join();
+      if (sig === it.sig) return;
+      it.sig = sig;
+      const W = Math.round(w * k), H = Math.round((h + 2 * M) * k);
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; it.rad = parseFloat(getComputedStyle(box).borderTopLeftRadius) || 0; }
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      ctx.clearRect(0, 0, w, h + 2 * M);
+      const sx = 1 - T * SQX, sy = 1 - T * SQY, cx = w / 2, cy = h / 2, rad = it.rad;
+      const X = (u) => cx + (u * w - cx) * sx;
+      const top = (u) => { const e = u * 2 - 1; return M + shift + cy - cy * sy - bend * (1 - e * e); };
+      const bot = (u) => top(u) + h * sy;
+      // живой телефон (обложка GUP) едет вместе с картинкой: тот же сдвиг, что у полоски под его серединой, и то же сжатие.
+      // Телефон узкий — изгиб в его пределах меньше 0,3 px, поэтому хватает сдвига и масштаба
+      if (it.live && it.live.isConnected) {
+        const ph = it.live.firstElementChild;
+        const e = 2 * (it.zoom * ((ph.offsetLeft + ph.offsetWidth / 2) / w - .5) + .5) - 1;
+        it.live.style.transform = 'translateY(' + (shift - bend * (1 - e * e)).toFixed(2) + 'px) scale(' + (it.zoom * sx).toFixed(4) + ',' + (it.zoom * sy).toFixed(4) + ')';
+      }
+      // контур со скруглёнными углами, который повторяет изгиб
+      ctx.save();
+      ctx.beginPath();
+      const ur = rad / w, n = 48;
+      ctx.moveTo(X(0), top(ur) + rad);
+      ctx.arc(X(0) + rad, top(ur) + rad, rad, Math.PI, 1.5 * Math.PI);
+      for (let i = 0; i <= n; i++) { const u = ur + (1 - 2 * ur) * i / n; ctx.lineTo(X(u), top(u)); }
+      ctx.arc(X(1) - rad, top(1 - ur) + rad, rad, 1.5 * Math.PI, 2 * Math.PI);
+      ctx.lineTo(X(1), bot(1 - ur) - rad);
+      ctx.arc(X(1) - rad, bot(1 - ur) - rad, rad, 0, .5 * Math.PI);
+      for (let i = n; i >= 0; i--) { const u = ur + (1 - 2 * ur) * i / n; ctx.lineTo(X(u), bot(u)); }
+      ctx.arc(X(0) + rad, bot(ur) - rad, rad, .5 * Math.PI, Math.PI);
+      ctx.closePath();
+      ctx.clip();
+      // кадрирование как object-fit: cover, плюс приближение при наведении
+      const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, a = w / h;
+      let sw = iw, sh = ih;
+      if (iw / ih > a) sw = ih * a; else sh = iw / a;
+      sw /= it.zoom; sh /= it.zoom;
+      const x0 = (iw - sw) / 2, y0 = (ih - sh) / 2;
+      if (!bend) ctx.drawImage(img, x0, y0, sw, sh, X(0), top(0), X(1) - X(0), h * sy);
+      else {
+        const N = Math.ceil(w / STRIP);
+        for (let i = 0; i < N; i++) {
+          const u0 = i / N, u1 = (i + 1) / N;
+          ctx.drawImage(img, x0 + u0 * sw, y0, (u1 - u0) * sw, sh, X(u0), top((u0 + u1) / 2), X(u1) - X(u0) + .6, h * sy);
+        }
+      }
+      ctx.restore();
+      it.card.classList.add('gfx');
+    }
+
+    function frame(t) {
+      raf = requestAnimationFrame(frame);
+      const dt = lastT ? Math.min(.05, Math.max(.001, (t - lastT) / 1000)) : 1 / 60;
+      lastT = t;
+      const y = scrollY, speed = (y - lastY) / dt / 60;  // пикселей за кадр при 60 к/с
+      lastY = y;
+      const target = Math.max(-MAXB, Math.min(MAXB, speed * K));
+      v += (target - v) * (1 - Math.exp(-dt * 10));
+      if (Math.abs(v) < .01) v = 0;
+      const T = Math.min(1, Math.abs(v) / SQV), vh = innerHeight;  // сжатие набирается быстрее изгиба: полное уже при изгибе 4 px
+      for (const it of items) draw(it, v, T, vh, dt);
+    }
+    const run = () => {
+      const on = near && !document.hidden;
+      if (on && !raf) { lastT = 0; lastY = scrollY; raf = requestAnimationFrame(frame); }
+      if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+    };
+    new IntersectionObserver(([e]) => { near = e.isIntersecting; run(); }, { rootMargin: '50% 0px' }).observe(document.querySelector('.cases'));
+    document.addEventListener('visibilitychange', run);
+  })();
+
+  // обложка GUP: средний телефон проигрывает сценарий «Пополнение карты» — тот же, что в кейсе (код оттуда, без списка шагов).
+  // Экраны img/gup-anim — копии img/anim кейса в 2×; координаты касаний — из макетов Figma (экран 375×812).
+  // Экраны грузятся, когда карточка подходит к экрану; время идёт, только пока она видна. Без анимации остаётся картинка
+  (() => {
+    const live = document.querySelector('.case__live--gup');
+    if (!live) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { live.remove(); return; }
+    const stage = live.querySelector('.case__stage'), port = stage.parentElement, box = live.parentElement;
+    const FILES = { main: '1-main', card: '2-card', topup: '3-topup', keypad: '4-keypad', amount: '5-amount', loading: '6-loading', success: '7-success' };
+
+    let visible = false;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: .3 }).observe(box);
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); start(); } }, { rootMargin: '400px 0px' });
+    near.observe(box);
+
+    const scr = {};
+    let amount, spin, press, finger;
+    async function start() {
+      for (const [k, f] of Object.entries(FILES)) {
+        const d = document.createElement('div');
+        d.className = 'scr';
+        const src = 'img/gup-anim/' + f + '.webp';
+        const bg = ' style="background-image:url(\'' + src + '\')"';
+        // при переходе едет только содержимое; статус-бар и таб-бар стоят на месте, как в iOS
+        d.innerHTML = '<div class="body"><img src="' + src + '" alt=""></div><div class="sb"' + bg + '></div>'
+          + (['main', 'card', 'topup'].includes(k) ? '<div class="tab"' + bg + '></div>' : '');
+        stage.appendChild(d);
+        scr[k] = d;
+      }
+      amount = document.createElement('div'); amount.className = 'amount'; scr.keypad.appendChild(amount);
+      spin = document.createElement('div'); spin.className = 'spin'; scr.loading.appendChild(spin);
+      press = document.createElement('div'); press.className = 'press'; stage.appendChild(press);
+      finger = document.createElement('div'); finger.className = 'finger'; finger.innerHTML = '<i></i><u></u>'; stage.appendChild(finger);
+      new ResizeObserver(() => { stage.style.transform = 'scale(' + port.clientWidth / 375 + ')'; }).observe(port);
+      // слой показываем, только когда все экраны готовы; не загрузились — остаётся картинка
+      try { await Promise.all([...stage.querySelectorAll('img')].map((i) => i.decode())); } catch (err) { live.remove(); return; }
+      await show('main');
+      live.classList.add('on');
+      run();
+    }
+
+    const wait = (ms) => new Promise((res) => {
+      let left = ms, last = performance.now();
+      const tick = (t) => { if (visible) left -= t - last; last = t; left <= 0 ? res() : requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    });
+
+    let cur = null;
+    async function show(k, mode) {
+      const nu = scr[k], old = cur;
+      if (nu === old) return;
+      const T = !old ? 0 : (mode === 'push' ? 450 : 300);
+      const push = mode === 'push' && T;
+      const nb = nu.querySelector('.body'), ob = old && old.querySelector('.body');
+      nu.style.transition = nb.style.transition = 'none';
+      nb.style.transform = push ? 'translateX(100%)' : 'none';
+      nu.style.opacity = mode === 'fade' && T ? 0 : 1;
+      nu.style.zIndex = 2; if (old) old.style.zIndex = 1;
+      nu.classList.add('on');
+      void nu.offsetWidth;
+      const tr = 'transform ' + T + 'ms cubic-bezier(.2,.8,.2,1), opacity ' + T + 'ms ease';
+      nu.style.transition = nb.style.transition = tr;
+      nb.style.transform = 'none'; nu.style.opacity = 1;
+      if (push && ob) { ob.style.transition = tr; ob.style.transform = 'translateX(-30%)'; }
+      if (T) await wait(T + 30);
+      if (old) { old.classList.remove('on'); ob.style.transition = 'none'; ob.style.transform = 'none'; }
+      cur = nu;
+    }
+    // касание появляется в точке клика, курсор не ездит
+    async function moveTo(x, y, ms = 650) {
+      finger.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+      await wait(ms);
+    }
+    async function tap(key) {
+      const [x, y] = finger.style.transform.match(/-?[\d.]+/g).map(Number);
+      finger.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .55 }, { opacity: 0 }], { duration: 520 });
+      finger.querySelector('i').animate([{ transform: 'scale(1)' }, { transform: 'scale(.82)' }, { transform: 'scale(1)' }], { duration: 260 });
+      finger.querySelector('u').animate([{ transform: 'scale(1)', opacity: .8 }, { transform: 'scale(2.2)', opacity: 0 }], { duration: 500, easing: 'ease-out' });
+      if (key) { press.style.left = x + 'px'; press.style.top = y + 'px'; press.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }); }
+      await wait(260);
+    }
+
+    async function run() {
+      for (;;) {
+        amount.style.display = 'none'; spin.style.display = 'none';
+        await show('main', 'fade');
+        await wait(1000);
+        await moveTo(190, 385); await tap();                 // Debit card •• 1229
+        await show('card', 'push');
+        await wait(700);
+        await moveTo(59, 464); await tap();                  // Top up
+        await show('topup', 'push');
+        await wait(1100);
+        await moveTo(150, 663); await tap();                 // панель суммы
+        await show('keypad', 'fade');
+        await wait(500);
+        amount.textContent = '€0';
+        await moveTo(188, 589); await tap(true); amount.textContent = '€2'; amount.style.display = 'block';
+        await wait(250); await tap(true); amount.textContent = '€22';
+        await moveTo(187, 751, 450); await tap(true); amount.textContent = '€220';
+        await show('amount', 'fade'); amount.style.display = 'none';
+        await wait(1400);
+        await moveTo(331, 507); await tap();                 // стрелка «Продолжить»
+        spin.style.display = 'block'; await show('loading', 'fade');
+        await wait(1500);
+        await show('success', 'fade');
+        await wait(1600);
+        await moveTo(187, 742); await tap();                 // Done
+        await wait(800);
+      }
+    }
+  })();
+
+  // обложка Мульти-поиска (12.12): телефон проигрывает мобильный сценарий кейса — от списка из Excel до отправленной заявки
+  // (код оттуда же). Экраны img/multi-anim — кадры img/manim кейса в размере макета (экран 390 × 844), точки касаний — из макетов Figma.
+  // На картинке обложки — экран «карточки» с корзиной, поэтому слой начинает с него, а дальше — круг сценария с главной.
+  // Кадры грузятся, когда карточка подходит к экрану; время идёт, только пока она видна. Без анимации остаётся картинка
+  (() => {
+    const live = document.querySelector('.case__live--multi');
+    if (!live) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { live.remove(); return; }
+    const M = {"shots": {"home": {"src": "img/multi-anim/m-home.webp", "h": 844}, "input": {"src": "img/multi-anim/m-input.webp", "h": 844}, "feed": {"src": "img/multi-anim/m-feed.webp", "h": 2299}, "cards": {"src": "img/multi-anim/m-cards.webp", "h": 844}, "cart": {"src": "img/multi-anim/m-cart.webp", "h": 844}, "sent": {"src": "img/multi-anim/m-sent.webp", "h": 844}}, "crop": "img/multi-anim/m-feedFull.webp", "bars": ["img/multi-anim/m-bar-1.webp", "img/multi-anim/m-bar-2.webp", "img/multi-anim/m-bar-3.webp"], "bar": {"x": 12.0, "y": 685.0, "w": 366, "h": 64}, "headH": 112, "tabY": 759.0, "p": {"search": {"x": 106, "y": 80}, "find": {"x": 258, "y": 775}, "cards": {"x": 354, "y": 188}, "order": {"x": 282, "y": 717}, "send": {"x": 282, "y": 774}}, "r": {"btnV": {"x": 280.0, "y": 556.0, "w": 94.0, "h": 36.0}, "btnB": {"x": 280.0, "y": 1302.0, "w": 94.0, "h": 36.0}, "stepV": {"x": 266.0, "y": 556.0, "w": 108.0, "h": 36.0}, "stepB": {"x": 266.0, "y": 1302.0, "w": 108.0, "h": 36.0}, "cnt": {"x": 273.8, "y": 762.0, "w": 18.0, "h": 18.0}, "search": {"x": 16.0, "y": 58.0, "w": 358.0, "h": 44.0}, "sheetY": 359.0}};
+    const VH = 844;
+    const stage = live.querySelector('.case__stage'), phone = stage.parentElement, box = live.parentElement;
+    let visible = false;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: .3 }).observe(box);
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); start(); } }, { rootMargin: '400px 0px' });
+    near.observe(box);
+    const div = (cls, parent) => { const d = document.createElement('div'); d.className = cls; (parent || stage).appendChild(d); return d; };
+    const wait = (ms) => new Promise((res) => {
+      let left = ms, last = performance.now();
+      const tick = (t) => { if (visible) left -= t - last; last = t; left <= 0 ? res() : requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    });
+    const instant = (el, fn) => { el.style.transition = 'none'; fn(); void el.offsetHeight; el.style.transition = ''; };
+
+    const scr = {}, page = {}, sy = {};
+    let cnt, ovV, ovB1, ovB2, bar, dim, sheet, paste, touch, PASTE, cur = null;
+    async function start() {
+      // экраны; «заявка отправлена» — не экран, а шторка поверх корзины
+      for (const [k, s] of Object.entries(M.shots)) {
+        if (k === 'sent') continue;
+        scr[k] = div('mscr');
+        page[k] = div('mpage', scr[k]);
+        page[k].innerHTML = '<img src="' + s.src + '" alt="">';
+        sy[k] = 0;
+      }
+      // лента: статус-бар с поиском и таб-бар закреплены, между ними прокручивается выдача
+      const fix = (y, h, src, by) => Object.assign(div('mfix', scr.feed).style, {
+        top: y + 'px', height: h + 'px', backgroundImage: 'url("' + src + '")', backgroundPosition: '0 ' + -by + 'px',
+      });
+      fix(0, M.headH, M.shots.feed.src, 0);
+      fix(M.tabY, VH - M.tabY, M.shots.home.src, M.tabY);
+      cnt = div('mcnt', scr.feed);
+      Object.assign(cnt.style, { left: M.r.cnt.x + 'px', top: M.r.cnt.y + 'px', minWidth: M.r.cnt.w + 'px', height: M.r.cnt.h + 'px' });
+      // степперы поверх кнопок «В корзину» — вырезки из ленты с заполненной корзиной
+      const crop = (at, from) => {
+        const o = div('mov', page.feed);
+        Object.assign(o.style, {
+          left: at.x + 'px', top: at.y + 'px', width: from.w + 'px', height: from.h + 'px',
+          backgroundImage: 'url("' + M.crop + '")', backgroundPosition: -from.x + 'px ' + -from.y + 'px',
+        });
+        return o;
+      };
+      ovV = crop(M.r.stepV, M.r.stepV); ovB1 = crop(M.r.stepB, M.r.stepV); ovB2 = crop(M.r.stepB, M.r.stepB);
+      // плавающая панель корзины над таб-баром
+      bar = div('mbar');
+      Object.assign(bar.style, { left: M.bar.x + 'px', top: M.bar.y + 'px', width: M.bar.w + 'px', height: M.bar.h + 'px' });
+      // шторка «Заявка отправлена»: затемнение и нижняя часть макета выезжают поверх корзины
+      dim = div('mdim');
+      sheet = div('msheet');
+      Object.assign(sheet.style, { top: M.r.sheetY + 'px', height: VH - M.r.sheetY + 'px', backgroundImage: 'url("' + M.shots.sent.src + '")', backgroundPosition: '0 ' + -M.r.sheetY + 'px' });
+      // «Вставить» — системный пузырь; строка поиска у самого верха, поэтому он под ней
+      PASTE = { x: M.r.search.x + 36, y: M.r.search.y + M.r.search.h + 10 };
+      paste = div('mpaste');
+      paste.textContent = 'Вставить';
+      Object.assign(paste.style, { left: PASTE.x + 'px', top: PASTE.y + 'px' });
+      touch = div('mtouch');
+      new ResizeObserver(() => { stage.style.transform = 'scale(' + phone.clientWidth / 390 + ')'; }).observe(phone);
+      // слой показываем, только когда все кадры готовы; не загрузились — остаётся картинка
+      const pre = M.bars.concat([M.shots.sent.src, M.crop]).map((src) => { const i = new Image(); i.src = src; return i; });
+      try { await Promise.all([...stage.querySelectorAll('img')].concat(pre).map((i) => i.decode())); } catch (err) { live.remove(); return; }
+      instant(scr.cards, () => show('cards'));
+      live.classList.add('on');
+      await wait(1600);
+      run();
+    }
+
+    function show(k) { for (const [n, d] of Object.entries(scr)) d.classList.toggle('on', n === k); cur = k; }
+    function setScroll(k, y, now) {
+      const p = page[k];
+      y = Math.max(0, Math.min(y, M.shots[k].h - VH));
+      p.style.transition = now ? 'none' : '';
+      p.style.transform = 'translateY(' + -y + 'px)';
+      if (now) void p.offsetHeight;
+      sy[k] = y;
+    }
+    const onScreen = (p) => ({ x: p.x, y: p.y - (sy[cur] || 0) });
+    // касание: точка появляется, «нажимает» и гаснет; действие — в момент нажатия
+    async function tap(p) {
+      touch.style.left = p.x + 'px'; touch.style.top = p.y + 'px';
+      touch.animate([
+        { opacity: 0, transform: 'scale(1.3)' }, { opacity: 1, transform: 'scale(1)', offset: .4 },
+        { opacity: 1, transform: 'scale(.82)', offset: .62 }, { opacity: 0, transform: 'scale(1)' },
+      ], { duration: 760, easing: 'ease-out' });
+      await wait(480);
+    }
+    // прокрутка жестом: палец ведёт ленту вверх или вниз
+    async function swipe(k, y) {
+      const up = y > sy[k];
+      touch.style.left = '290px'; touch.style.top = (up ? 600 : 320) + 'px';
+      touch.animate([
+        { opacity: 0, transform: 'none' }, { opacity: 1, transform: 'none', offset: .15 },
+        { opacity: 1, transform: 'translateY(' + (up ? -260 : 260) + 'px)', offset: .75 },
+        { opacity: 0, transform: 'translateY(' + (up ? -280 : 280) + 'px)' },
+      ], { duration: 900, easing: 'ease-in-out' });
+      await wait(140);
+      setScroll(k, y);
+      await wait(900);
+    }
+    const mid = (r) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+    const count = (n) => { cnt.textContent = n; cnt.style.display = n ? 'flex' : 'none'; };
+    const setBar = (i) => { bar.style.backgroundImage = 'url("' + M.bars[i] + '")'; bar.classList.add('on'); };
+
+    async function run() {
+      for (;;) {
+        // новый круг: на главную; шторка гаснет вместе с корзиной, остальное сбрасывается под главной
+        show('home');
+        for (const el of [dim, sheet]) el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' });
+        await wait(400);
+        for (const el of [dim, sheet]) { instant(el, () => el.classList.remove('on')); el.getAnimations().forEach((a) => a.cancel()); }
+        await wait(150);
+        for (const o of [ovV, ovB1, ovB2]) o.style.display = 'none';
+        count(0);
+        for (const k in page) setScroll(k, 0, true);
+        instant(bar, () => bar.classList.remove('on'));
+        await wait(700);
+        // 1. касание строки поиска → «Вставить» → список из Excel разобран на запросы
+        await tap(M.p.search);
+        paste.classList.add('on');
+        await wait(650);
+        await tap({ x: PASTE.x + paste.offsetWidth / 2, y: PASTE.y + paste.offsetHeight / 2 });
+        paste.classList.remove('on');
+        show('input'); await wait(2300);
+        // 2. «Найти всё»
+        await tap(M.p.find);
+        show('feed'); await wait(1400);
+        // 3. в корзину прямо из строк — появляется панель с суммой
+        await tap(onScreen(mid(M.r.btnV)));
+        ovV.style.display = 'block'; count(1); setBar(0);
+        await wait(1100);
+        await swipe('feed', M.r.btnB.y - 470);
+        await wait(300);
+        await tap(onScreen(mid(M.r.btnB)));
+        ovB1.style.display = 'block'; count(2); setBar(1);
+        await wait(800);
+        await tap(onScreen({ x: M.r.stepB.x + M.r.stepB.w - 18, y: M.r.stepB.y + M.r.stepB.h / 2 }));
+        ovB2.style.display = 'block'; ovB1.style.display = 'none'; setBar(2);
+        await wait(1100);
+        // 4. тот же результат карточками — кадр обложки
+        await swipe('feed', 0);
+        await wait(200);
+        await tap(onScreen(M.p.cards));
+        show('cards');
+        await wait(400);
+        instant(bar, () => bar.classList.remove('on')); // у экрана карточек своя панель на том же месте
+        await wait(1200);
+        // 5. «Оформить заявку» → корзина
+        await tap(M.p.order);
+        show('cart'); await wait(2300);
+        // 6. «Отправить заявку» → шторка подтверждения
+        await tap(M.p.send);
+        dim.classList.add('on'); sheet.classList.add('on');
+        await wait(3800);
+      }
+    }
+  })();
+
+  // обложка Замечаний (12.12): вся картинка живая — сценарий «Создание замечания в туре» из кейса (код оттуда же).
+  // Рисуется на canvas 1600×988, как картинка обложки: экран 1344×756 на месте экрана картинки; кадры img/zam-anim —
+  // кадры прототипа кейса (img/proto) в размере экрана, булавки и заплатки — как есть. Этот canvas рисует изгиб вместо картинки.
+  // Картинка обложки — последний кадр сценария без курсора, поэтому цикл начинается с возврата к первому кадру
+  (() => {
+    const box = document.querySelector('.case__img[data-anim="zam"]');
+    if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const W = 1600, H = 988, SIDE = 128, CW = 1344, K = CW / 1920, FH = 1080 * K, Y0 = 116;
+    const RAD = 12 * CW / 1872;
+    const gray = () => (document.documentElement.dataset.theme === 'dark' ? '#1C1C1C' : '#EBEBEB'); // подложка — как у обложек темы
+    const X = x => SIDE + x * K, Y = y => Y0 + y * K, P = ([x, y]) => [X(x), Y(y)];
+    const PINS = { p1: ['pin1', 392, 528], p2: ['pin2', 960, 480] }; // вырезка и её место в кадре, px кадра 1920×1080
+    const LAYERS = {                                          // кадры с заплаткой: [кадр, [заплатка, x, y]]
+      t3n: ['t3', ['patch-tip', 368, 952]],                   // t3 без подсказки (пиксели t2)
+      t6m: ['t6', ['patch-bar', 408, 912]],                   // t6 с панелью маркера — как после того же клика в t4
+    };
+    const SL = { x: 1257, w: 638, top: 676, bottom: 950, dy: 82 };   // блок «Файлы» в форме: t4 → t5
+    const STEPS = [
+      { img: 't1', click: [1662, 128] },
+      { img: 't2', click: [1640, 178] },
+      { img: 't3n', hover: 't3', click: [456, 1024] },
+      { img: 't4', click: [456, 958] },
+      { img: 't4', click: [418, 583], pin: 'p1', slide: true },
+      { img: 't5', click: [1421, 298] },
+      { img: 't6', click: [456, 1024] },
+      { img: 't6m', click: [989, 536], pin: 'p2' },
+      { img: 't7', click: [1828, 1004] },
+      { img: 't8' },
+    ];
+    const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+    const layer = document.createElement('canvas'), lctx = layer.getContext('2d');
+    cv.width = layer.width = W; cv.height = layer.height = H; cv.tick = 0;
+    ctx.imageSmoothingQuality = lctx.imageSmoothingQuality = 'high';
+    const src = {};
+
+    function draw(g, n) {
+      const [img, ...patches] = LAYERS[n] || [n];
+      g.save();
+      g.beginPath(); g.roundRect(SIDE, Y0, CW, FH, RAD); g.clip();
+      g.drawImage(src[img], SIDE, Y0, CW, FH);
+      for (const [p, x, y] of patches) g.drawImage(src[p], X(x), Y(y), src[p].width * K, src[p].height * K);
+      g.restore();
+    }
+    function frame(n, a = 1) {
+      if (a <= 0) return;
+      if (a >= 1) return draw(ctx, n);
+      // полупрозрачный кадр — сперва целиком в отдельном слое, чтобы ничего не просвечивало
+      lctx.clearRect(0, 0, W, H); draw(lctx, n);
+      ctx.save(); ctx.globalAlpha = a; ctx.drawImage(layer, 0, 0); ctx.restore();
+    }
+    function scene(n, m, e) {
+      ctx.fillStyle = gray(); ctx.fillRect(0, 0, W, H);
+      frame(n); if (m && m !== n) frame(m, e);
+    }
+    function pin(k, lift = 0, a = 1) {
+      const [name, x, y] = PINS[k], im = src[name];
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.drawImage(im, X(x), Y(y - lift), im.width * K, im.height * K);
+      ctx.restore();
+    }
+    function slide(e) { // «Точка №1» проявляется, блок «Файлы» едет вниз; кадры здесь меньше исходных — координаты × S
+      const S = src.t4.width / 1920;
+      const x = X(SL.x), w = SL.w * K, top = Y(SL.top), hgt = (SL.bottom - SL.top) * K, d = SL.dy * e;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x, top, w, hgt); ctx.clip();
+      ctx.fillStyle = '#fff'; ctx.fillRect(x, top, w, hgt);
+      ctx.globalAlpha = e;
+      ctx.drawImage(src.t5, SL.x * S, SL.top * S, SL.w * S, SL.dy * S, x, top, w, SL.dy * K);
+      ctx.globalAlpha = 1;
+      ctx.drawImage(src.t4, SL.x * S, SL.top * S, SL.w * S, (SL.bottom - SL.top) * S, x, top + d * K, w, hgt);
+      ctx.restore();
+    }
+    const ARROW = new Path2D('M4 2l15 10.5-6.6 1.3L16 21.6l-3 1.4-3.6-7.8L4 20z');
+    function cursor([x, y], press = 0, a = 1) { // курсор крупнее, чем в кейсе: обложка мельче
+      const s = 1.6 * (1 - 0.14 * press);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(x, y); ctx.scale(s, s); ctx.translate(-4, -2);
+      ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+      ctx.fillStyle = '#111'; ctx.fill(ARROW); ctx.shadowColor = 'transparent';
+      ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round'; ctx.stroke(ARROW);
+      ctx.restore();
+    }
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const out = t => 1 - Math.pow(1 - t, 3);
+
+    let intro = true; // первый проход: курсор проявляется — на картинке обложки его нет
+    function timeline() {
+      const T = [], seg = (dur, draw) => T.push({ dur, draw });
+      const home = [W * 0.55, H * 0.62];
+      let cur = home;
+      seg(1000, () => { scene(STEPS[0].img); cursor(cur); });
+      for (let i = 0; i < STEPS.length - 1; i++) {
+        const s = STEPS[i], n = STEPS[i + 1], from = cur, to = P(s.click), shown = s.hover || s.img;
+        seg(850, t => { const k = ease(t); scene(s.img); cursor([from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k]); });
+        seg(s.hover ? 200 : 140, t => { scene(s.img, s.hover, ease(t)); cursor(to); });
+        seg(240, t => { scene(shown); cursor(to, Math.sin(Math.PI * t)); });
+        if (s.pin) seg(380, t => { scene(shown); pin(s.pin, (1 - out(t)) * 46, Math.min(1, t * 2.5)); cursor(to); });
+        if (n.img !== shown) seg(s.slide ? 360 : 280, t => {
+          const e = ease(t);
+          scene(shown, n.img, e);
+          if (s.slide) slide(e);
+          if (s.pin) pin(s.pin);
+          cursor(to);
+        });
+        seg(i === STEPS.length - 2 ? 2400 : 650, () => { scene(n.img); cursor(to); });
+        cur = to;
+      }
+      // мягкий возврат к первому кадру — чтобы цикл не дёргался
+      const last = STEPS[STEPS.length - 1].img, end = cur;
+      seg(600, t => { const e = ease(t); scene(last, STEPS[0].img, e); cursor([end[0] + (home[0] - end[0]) * e, end[1] + (home[1] - end[1]) * e], 0, intro ? e : 1); });
+      return T;
+    }
+
+    let T = null, total = 0, at = 0, t0 = null, raf = 0;
+    const paint = (el) => {
+      let acc = 0;
+      for (const s of T) { if (el < acc + s.dur) { s.draw((el - acc) / s.dur); break; } acc += s.dur; }
+      cv.tick++;
+    };
+    const loop = (now) => {
+      if (t0 === null) t0 = now - at;
+      let el = now - t0;
+      if (el >= total) { intro = false; t0 += total * Math.floor(el / total); el = now - t0; }
+      at = el; paint(at);
+      raf = requestAnimationFrame(loop);
+    };
+    const start = () => { if (!raf) { t0 = null; raf = requestAnimationFrame(loop); } };
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+    const NAMES = ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 'pin1', 'pin2', 'patch-tip', 'patch-bar'];
+    const load = (n) => { const i = new Image(); i.src = 'img/zam-anim/' + n + (/^t\d$/.test(n) ? '.webp' : '.png'); return i.decode().then(() => { src[n] = i; }); };
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      Promise.all(NAMES.map(load)).then(() => {
+        T = timeline(); total = T.reduce((a, s) => a + s.dur, 0);
+        at = total - T[T.length - 1].dur;   // с возврата: картинка обложки = последний кадр без курсора
+        scene('t8'); cv.tick = 1;
+        box.liveSrc = cv;                    // с этого момента изгиб рисует этот canvas
+        new IntersectionObserver(([v]) => (v.isIntersecting ? start() : stop())).observe(box);
+      }, () => {});                          // не загрузилось — остаётся картинка
+    }, { rootMargin: '400px 0px' });
+    near.observe(box);
+  })();
+
+  // круг «Смотреть кейс» следует за курсором
+  document.querySelectorAll('.case__img').forEach((box) => {
+    const cur = box.querySelector('.case__cur');
+    box.addEventListener('mousemove', (e) => {
+      const r = box.getBoundingClientRect();
+      cur.style.left = (e.clientX - r.left) + 'px'; cur.style.top = (e.clientY - r.top) + 'px';
+    });
+  });
+</script>
+</body>
+</html>

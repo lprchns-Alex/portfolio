@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мульти-поиск — кейс</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&family=IBM+Plex+Mono:wght@400&family=Inter:wght@600;700&display=swap" rel="stylesheet">
+<script>try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+<style>
+  :root {
+    --bg: #FFFFFF; /* было #F2F2EF — пробуем белый */
+    --ink: #121212;
+    --text: #2A2A28;
+    --muted: #6E6E6A;
+    --line: rgba(0, 0, 0, .1);
+    --pill: #E5E5E1;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  body {
+    margin: 0; color: var(--ink); background-color: var(--bg);
+    font: 400 16px/1.5 "Onest", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 60px; }
+
+  /* Навигация */
+  .nav { position: fixed; inset: 16px 32px auto; display: flex; justify-content: space-between; gap: 8px; z-index: 10; pointer-events: none; }
+  .nav > div { display: flex; gap: 8px; pointer-events: auto; }
+  /* капсулы шапки — прозрачное стекло: полупрозрачный белый + размытие того, что под ними; скругление ~ четверть высоты (по скриншоту Саши) */
+  .pill { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 10px; background: rgba(255, 255, 255, .42); -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), 0 0 0 1px rgba(0, 0, 0, .06); font-size: 16px; font-weight: 500; transition: background .2s; }
+  .pill:hover { background: rgba(255, 255, 255, .72); }
+  @media (max-width: 1220px) { .contact { display: none; } }
+
+  /* Шапка кейса */
+  .head { width: min(1040px, 100%); margin: 0 auto; }
+  .kicker { display: flex; justify-content: space-between; margin-top: 190px; font-size: 13px; letter-spacing: .03em; text-transform: uppercase; }
+  /* как в «Замечаниях» и VK (12.12): заголовок фразой, под ним подзаголовок, линия и факты в один ряд */
+  .title { margin: 28px 0 0 -.04em; max-width: 1000px; font-size: clamp(40px, 6vw, 84px); line-height: .98; font-weight: 500; letter-spacing: -.045em; }
+  .hero { margin-top: 40px; }
+  .tagline { margin: 0; max-width: 720px; font-size: 21px; line-height: 1.45; color: var(--ink); }
+  .meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 48px 0 0; padding-top: 28px; border-top: 1px solid var(--line); }
+  .meta dt { font-size: 14px; line-height: 1.3; color: var(--muted); }
+  .meta dd { margin: 6px 0 0; font-size: 16px; line-height: 1.35; }
+
+  /* Текст и картинки */
+  .col { width: min(1040px, 100%); margin: 0 auto; }
+  section { padding-top: 72px; scroll-margin-top: 40px; } /* 13.12 Саша: отступы между разделами меньше — сначала на 40 %, потом ещё на 20 % (было 150, на телефоне 96) */
+  h2 { margin: 0 0 28px; font-size: 38px; line-height: 1.06; font-weight: 500; letter-spacing: -.025em; }
+  h3 { margin: 52px 0 18px; font-size: 24px; line-height: 1.2; font-weight: 500; letter-spacing: -.015em; }
+  p { margin: 0 0 20px; font-size: 20px; line-height: 1.6; color: var(--text); }
+  figure { width: min(1040px, 100%); margin: 56px auto 0; }
+  figure + figure { margin-top: 40px; }
+  figure + .col { margin-top: 48px; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 14px; background: #E2E2DE; }
+  figure a { display: block; cursor: zoom-in; }
+  figcaption { margin-top: 12px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+
+  /* Списки */
+  .list { margin: 8px 0 18px; padding: 0; list-style: none; counter-reset: n; }
+  .list li { position: relative; padding: 16px 0 16px 40px; border-top: 1px solid var(--line); font-size: 20px; line-height: 1.55; color: var(--text); counter-increment: n; }
+  .list li:last-child { border-bottom: 1px solid var(--line); }
+  .list li::before { content: "0" counter(n); position: absolute; left: 0; top: 22px; font: 400 12px/1 var(--mono); color: var(--muted); }
+  .list--dash li::before { content: "—"; top: 16px; font: 400 20px/1.55 "Onest", sans-serif; }
+  .list b { font-weight: 500; color: var(--ink); }
+
+  /* Выноска */
+  .note { margin: 40px 0 8px; padding: 30px 34px 32px; border-radius: 14px; background: #FFE9A6; }
+  .note p { margin: 0; font-size: 24px; line-height: 1.35; font-weight: 500; letter-spacing: -.01em; color: var(--ink); }
+  .note ol { margin: 18px 0 0; padding: 0 0 0 26px; }
+  .note li { margin-top: 8px; font-size: 18px; line-height: 1.5; color: var(--text); }
+
+  /* Персоны */
+  .personas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 36px; }
+  .persona { padding: 26px 24px 28px; border-radius: 14px; background: #EDEEF0; }  /* 12.12: как подложка досок */
+  .persona h3 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
+  .persona-sub { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
+  .persona dl { margin: 20px 0 0; }
+  .persona dt { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font: 400 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .02em; color: var(--muted); }
+  .persona dd { margin: 6px 0 0; font-size: 16px; line-height: 1.45; color: var(--text); }
+  .persona dd ol { margin: 0; padding-left: 20px; }
+  .persona dd li + li { margin-top: 4px; }
+
+  /* Цифры результата */
+  .rows { margin: 36px 0 0; border-top: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; padding: 20px 0 22px; border-bottom: 1px solid var(--line); }
+  .row b { font-size: 44px; line-height: 1; font-weight: 400; letter-spacing: -.03em; white-space: nowrap; }
+  .row span { padding-top: 6px; font-size: 19px; line-height: 1.5; color: var(--text); }
+
+  /* Оглавление слева */
+  .toc { position: fixed; left: 32px; top: 50%; transform: translateY(-50%); z-index: 5; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+  .toc.show { opacity: 1; visibility: visible; }
+  .toc.show.off { opacity: 0; visibility: hidden; }
+  .toc a { position: relative; display: block; width: 44px; height: 19px; }
+  .toc a::before { content: ""; position: absolute; left: 0; top: 9px; width: 16px; height: 1px; background: rgba(0, 0, 0, .25); transition: width .25s, background .25s; }
+  .toc a.on::before { width: 28px; background: var(--ink); }
+  .toc a span { position: absolute; left: 44px; top: -1px; padding: 2px 8px; border-radius: 6px; background: var(--bg); font-size: 13px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .toc a:hover span { opacity: 1; }
+
+  /* Следующий кейс */
+  .next { margin-top: 82px; /* было 170 */ padding: 48px 0 80px; border-top: 1px solid var(--line); }
+  .next small { display: block; font: 400 12px/1 var(--mono); text-transform: uppercase; color: var(--muted); }
+  .next a.big { display: inline-block; margin-top: 18px; font-size: clamp(40px, 6vw, 84px); line-height: .95; font-weight: 500; letter-spacing: -.045em; text-transform: uppercase; }
+  .next a.big:hover { color: var(--muted); }
+  .next p { margin-top: 14px; max-width: 520px; }
+  .next .all { display: inline-block; margin-top: 28px; font-size: 15px; border-bottom: 1px solid var(--line); }
+
+  /* Анимация сценария: окно браузера */
+  .demo { width: min(1040px, 100%); margin: 56px auto 0; }
+  /* подложка как у досок из Figma: фон #EDEEF0, поля 80 из 1624 */
+  .demo-board { padding: 4.926%; border-radius: 14px; background: #EDEEF0; }
+  .browser { border-radius: 14px; overflow: hidden; background: #18181F; border: 1px solid #18181F; box-shadow: 0 16px 48px rgba(0, 0, 0, .1); }
+  .chrome { position: relative; display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; background: #18181F; }
+  .chrome i { width: 11px; height: 11px; border-radius: 50%; background: #FF5F57; }
+  .chrome i:nth-child(2) { background: #FEBC2E; }
+  .chrome i:nth-child(3) { background: #28C840; }
+  .chrome .url { position: absolute; left: 50%; transform: translateX(-50%); padding: 3px 48px; border-radius: 6px; background: rgba(255, 255, 255, .1); font-size: 12px; line-height: 16px; color: rgba(255, 255, 255, .65); }
+  .port { position: relative; width: 100%; aspect-ratio: 1440 / 900; overflow: hidden; background: #fff; }
+  .stage { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; }
+  .scr { position: absolute; inset: 0; overflow: hidden; visibility: hidden; opacity: 0; transition: opacity .35s, visibility .35s; }
+  .scr.on { visibility: visible; opacity: 1; }
+  .page { position: absolute; left: 0; top: 0; width: 1440px; transition: transform .9s cubic-bezier(.45, 0, .2, 1); }
+  .page img { display: block; width: 1440px; height: auto; border-radius: 0; background: none; }
+  .ov { position: absolute; display: none; background-repeat: no-repeat; background-size: 1440px auto; }
+  .fixhead { position: absolute; left: 0; top: 0; z-index: 2; width: 1440px; background-repeat: no-repeat; background-size: 1440px auto; background-position: 0 0; }
+  .cnt { position: absolute; display: none; align-items: center; justify-content: center; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #F0443A; color: #fff; font: 700 11px/14px "Inter", sans-serif; }
+  .bar { position: absolute; left: 0; bottom: 0; z-index: 5; width: 1440px; background: #fff no-repeat 0 0 / 1440px auto; box-shadow: 0 -4px 24px rgba(0, 0, 0, .08); transform: translateY(110%); transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+  .bar.on { transform: none; }
+  .cursor { position: absolute; left: 0; top: 0; z-index: 20; width: 32px; height: 32px; transition: transform .75s cubic-bezier(.45, 0, .2, 1), opacity .3s; pointer-events: none; }
+  .cursor svg { display: block; width: 32px; height: 32px; transform-origin: 6px 3px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .3)); }
+  .ring { position: absolute; z-index: 19; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; border: 3px solid rgba(24, 24, 31, .45); opacity: 0; pointer-events: none; }
+  .key { position: absolute; z-index: 21; padding: 10px 16px; border-radius: 12px; background: #18181F; color: #fff; font: 600 24px/1 "Inter", sans-serif; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); opacity: 0; pointer-events: none; }
+
+  /* Мобильная анимация: живой экран в центральном телефоне доски */
+  .mboard { position: relative; }
+  .mboard > img { display: block; width: 100%; height: auto; border-radius: 14px; background: #E2E2DE; }
+  .mphone { position: absolute; overflow: hidden; background: #fff; transform: translateZ(0); }
+  .mstage { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform-origin: 0 0; }
+  .mscr { position: absolute; inset: 0; overflow: hidden; visibility: hidden; opacity: 0; transition: opacity .35s, visibility .35s; }
+  .mscr.on { visibility: visible; opacity: 1; }
+  .mpage { position: absolute; left: 0; top: 0; width: 390px; transition: transform .85s cubic-bezier(.3, .7, .2, 1); }
+  .mpage img { display: block; width: 390px; height: auto; border-radius: 0; background: none; }
+  .mfix { position: absolute; left: 0; z-index: 2; width: 390px; background-repeat: no-repeat; background-size: 390px auto; }
+  .mov { position: absolute; display: none; background-repeat: no-repeat; background-size: 390px auto; }
+  .mbar { position: absolute; z-index: 5; border-radius: 16px; background: #fff no-repeat 0 0 / 100% 100%; box-shadow: 0 6px 24px rgba(0, 0, 0, .16); opacity: 0; transform: translateY(140%); transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .25s; }
+  .mbar.on { opacity: 1; transform: none; }
+  .mdim { position: absolute; inset: 0; z-index: 6; background: rgba(24, 24, 31, .45); opacity: 0; transition: opacity .35s; pointer-events: none; }
+  .mdim.on { opacity: 1; }
+  .msheet { position: absolute; left: 0; z-index: 7; width: 390px; background-repeat: no-repeat; background-size: 390px auto; transform: translateY(102%); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+  .msheet.on { transform: none; }
+  .paste { position: absolute; z-index: 15; padding: 10px 16px; border-radius: 10px; background: #2C2C2E; color: #fff; font: 600 16px/1 "Inter", sans-serif; white-space: nowrap; opacity: 0; transform: translateY(-4px) scale(.96); transition: opacity .2s, transform .2s; pointer-events: none; }
+  .paste::after { content: ""; position: absolute; left: 50%; top: -6px; margin-left: -7px; border: 7px solid transparent; border-top: 0; border-bottom-color: #2C2C2E; }
+  .paste.on { opacity: 1; transform: none; }
+  .touch { position: absolute; z-index: 20; left: 0; top: 0; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(24, 24, 31, .3); border: 2px solid rgba(255, 255, 255, .9); box-shadow: 0 2px 10px rgba(0, 0, 0, .25); opacity: 0; pointer-events: none; }
+
+  @media (max-width: 1100px) { .toc { display: none; } .personas { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) {
+    .wrap { padding: 0 16px; }
+    .nav { inset: 12px 16px auto; }
+    .pill { height: 38px; padding: 0 14px; border-radius: 9px; font-size: 14px; }
+    .hide-m { display: none; }
+    .kicker { margin-top: 120px; font-size: 12px; }
+    .hero { margin-top: 28px; }
+    .tagline { font-size: 18px; }
+    .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; margin-top: 36px; padding-top: 24px; }
+    section { padding-top: 46px; }
+    h2 { font-size: 30px; }
+    h3 { font-size: 21px; margin-top: 40px; }
+    p, .list li { font-size: 16.5px; }
+    .list li { padding-left: 36px; }
+    .list li::before { top: 18px; }
+    .list--dash li::before { top: 16px; font-size: 16.5px; }
+    .note { padding: 22px 20px 24px; }
+    .note p { font-size: 19px; }
+    .note li { font-size: 16px; }
+    figure { margin-top: 36px; }
+    figure img { border-radius: 10px; }
+    .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .row b { font-size: 34px; }
+    .row span { font-size: 16px; }
+    .next { margin-top: 53px; } /* было 110 */
+    .chrome { height: 24px; }
+    .chrome .url { display: none; }
+  }
+  /* Подвал сайта (12.12): один на всех страницах — контакты, кейсы, резюме */
+  .foot { margin-top: 160px; padding: 96px 60px 36px; background: var(--ink); color: #fff; }
+  .foot__in { max-width: 1320px; margin: 0 auto; }
+  .foot__label, .foot__h, .foot__bottom { font: 400 12px/1.2 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: rgba(255, 255, 255, .5); }
+  .foot__big { display: inline-block; margin-top: 20px; font-size: clamp(48px, 8vw, 120px); line-height: .92; font-weight: 500; letter-spacing: -.05em; text-transform: uppercase; transition: opacity .2s; }
+  .foot__cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 96px; padding-top: 32px; border-top: 1px solid rgba(255, 255, 255, .14); }
+  .foot__h { display: block; margin-bottom: 18px; }
+  .foot__cols a { display: table; margin-bottom: 10px; font-size: 17px; line-height: 1.35; transition: opacity .2s; }
+  .foot a:hover { opacity: .55; }
+  .foot__bottom { display: flex; justify-content: space-between; gap: 24px; margin-top: 96px; }
+  @media (max-width: 760px) {
+    .foot { margin-top: 110px; padding: 64px 16px 28px; }
+    .foot__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 16px; margin-top: 64px; }
+    .foot__bottom { margin-top: 64px; }
+  }
+  /* 13.12 Саша, как в VK: текст на 30 % уже (1040 → 728), подписи под картинками — тоже, по краю текста.
+     Картинки, таблицы и карточки персон остаются 1040 */
+  section > .col > :not(.personas):not(.tbl) { max-width: 728px; margin-left: auto; margin-right: auto; }
+  figcaption { max-width: 728px; margin-left: auto; margin-right: auto; }
+  /* первая картинка — сразу под шапкой, текст «О продукте» — под ней (как в VK) */
+  figure.cover { margin-top: 64px; }
+  @media (max-width: 760px) { figure.cover { margin-top: 40px; } }
+  /* тёмная тема в кейсах (13.12): кнопка и цвета — как на главной, выбор общий с главной (localStorage «theme»).
+     Доски, обложки и анимации остаются светлыми — как в Figma */
+  .pill.theme { width: 44px; padding: 0; justify-content: center; border: 0; color: inherit; font: inherit; cursor: pointer; }
+  .theme svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .theme .moon, [data-theme="dark"] .theme .sun { display: none; }
+  [data-theme="dark"] .theme .moon { display: block; }
+  @media (max-width: 760px) { .pill.theme { width: 38px; } .theme svg { width: 20px; height: 20px; } }
+  :root[data-theme="dark"] {
+    --bg: #0E0E0E;
+    --ink: #F2F2EF;
+    --text: #CFCFCA;
+    --muted: #8A8A85;
+    --line: rgba(255, 255, 255, .12);
+    --pill: #1E1E1E;
+    color-scheme: dark;
+  }
+  [data-theme="dark"] .pill { background: rgba(30, 30, 30, .55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 0 0 1px rgba(0, 0, 0, .3); }
+  [data-theme="dark"] .pill:hover { background: rgba(52, 52, 52, .75); }
+  [data-theme="dark"] .foot { background: #171717; border-top: 1px solid rgba(255, 255, 255, .06); }
+  [data-theme="dark"] .toc a::before { background: rgba(255, 255, 255, .25); }
+  [data-theme="dark"] .toc a.on::before { background: var(--ink); }
+  [data-theme="dark"] figure img, [data-theme="dark"] figure video { background: #1C1C1C; } /* подложка, пока грузится картинка */
+  [data-theme="dark"] .persona { background: #1C1C1C; }
+  [data-theme="dark"] .note p { color: #121212; } /* выноска остаётся жёлтой, текст на ней — тёмный */
+  [data-theme="dark"] .note li { color: #2A2A28; }
+  [data-theme="dark"] code { background: rgba(255, 255, 255, .08); }
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Навигация">
+  <div>
+    <a class="pill" href="../">Александр Крапивин</a>
+    <a class="pill hide-m" href="../#cases">Кейсы</a>
+    <a class="pill hide-m" href="../#experience">Обо мне</a>
+  </div>
+  <div>
+    <button class="pill theme" type="button" aria-label="Включить тёмную тему"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 4.5V2.75M12 21.25V19.5M4.5 12H2.75M21.25 12H19.5M6.7 6.7 5.46 5.46M18.54 18.54 17.3 17.3M6.7 17.3l-1.24 1.24M18.54 5.46 17.3 6.7"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+    <a class="pill contact" href="../assets/krapivin-cv.pdf" download="Крапивин Александр — резюме.pdf">Скачать резюме</a>
+    <a class="pill contact" href="https://t.me/kaa87" target="_blank" rel="noopener">Telegram</a>
+    <a class="pill contact" href="https://www.linkedin.com/in/alexander-krapivin-8b076125b/" target="_blank" rel="noopener">LinkedIn</a>
+    <a class="pill contact" href="https://www.behance.net/alex663767fb1e" target="_blank" rel="noopener">Behance</a>
+  </div>
+</nav>
+
+<nav class="toc" aria-label="Разделы кейса">
+  <a href="#intro"><span>О продукте</span></a>
+  <a href="#rework"><span>Переработка функционала поиска в маркетплейсе автозапчастей</span></a>
+  <a href="#task"><span>Задача</span></a>
+  <a href="#hypotheses"><span>Гипотезы</span></a>
+  <a href="#personas"><span>Персоны</span></a>
+  <a href="#interviews"><span>Глубинное интервью</span></a>
+  <a href="#competitors"><span>Анализ конкурентов</span></a>
+  <a href="#solution"><span>Решение</span></a>
+  <a href="#problems"><span>Проблемы при отрисовке</span></a>
+  <a href="#final"><span>Финализация макетов</span></a>
+  <a href="#results"><span>Результат</span></a>
+</nav>
+
+<main class="wrap">
+
+  <header class="head">
+  <div class="kicker"><span>03 / 06 · Кейс</span><span>B2B · Маркетплейс запчастей</span></div>
+  <h1 class="title">Мульти-поиск для маркетплейса автозапчастей</h1>
+  <div class="hero">
+    <p class="tagline">Переработка ключевого сценария подбора деталей. Спроектировал сложную систему поиска, чтобы снизить когнитивную нагрузку пользователей, уменьшить процент ошибок при подборе и повысить конверсию в заказ.</p>
+    <dl class="meta">
+      <div><dt>Компания</dt><dd>Getalon</dd></div>
+      <div><dt>Годы</dt><dd>2023–2024</dd></div>
+      <div><dt>Роль</dt><dd>Senior Product Designer</dd></div>
+      <div><dt>Отрасль</dt><dd>B2B-маркетплейс запчастей для спецтехники</dd></div>
+    </dl>
+  </div>
+  </header>
+
+    <figure class="cover">
+      <a href="img/00 — обложка.jpg" target="_blank"><img src="img/00 — обложка.jpg" width="2100" height="1296" alt="Результаты мультипоиска карточками на десктопе и в мобильной версии"></a>
+      <figcaption>Результаты мультипоиска карточками — на десктопе и в мобильной версии.</figcaption>
+    </figure>
+
+  <section id="intro">
+    <div class="col">
+      <h2>О продукте</h2>
+      <p>B2B маркетплейс, специализирующийся на продаже запасных частей для спецтехники, представляет собой передовую платформу, предназначенную для упрощения процесса поиска, покупки и продажи деталей для строительной, сельскохозяйственной, горнодобывающей и другой специализированной техники.</p>
+    </div>
+  </section>
+
+  <section id="rework">
+    <div class="col">
+      <h2>Переработка функционала поиска в маркетплейсе автозапчастей</h2>
+      <p>Создание данного функционала изначально пришло от наших офлайн менеджеров, которые очень хотели чтобы клиенты перестали кидаться в них Excell файлами с большим количеством необходимых деталей.</p>
+      <p>Покупателям часто требуется произвести поиск запчастей сразу списком.</p>
+      <p>Из этих данных сформировал задачу.</p>
+    </div>
+  </section>
+
+  <section id="task">
+    <div class="col">
+      <h2>Задача</h2>
+      <p>Необходимо реализовать функционал массового поиска и массового принятия решения по результатам такого поиска.</p>
+      <p>Также необходимо дать пользователю возможность быстрого формирования заявки через систему по массовым запросам.</p>
+      <h3>Цели бизнеса:</h3>
+      <ul class="list list--dash">
+        <li>Увеличить средний чек.</li>
+        <li>Сократить время формирования корзины.</li>
+        <li>Уменьшить нагрузку на менеджеров.</li>
+        <li>Повысить конверсию в заказ при работе со списками.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="hypotheses">
+    <div class="col">
+      <h2>Гипотезы</h2>
+      <ol class="list">
+        <li>Пользователи предпочтут использовать сложный поиск по нескольким запросам одновременно, если это позволит сэкономить время по сравнению с поиском каждого запроса по отдельности.</li>
+        <li>Мультипоиск позволит пользователям одновременно искать и заказывать несколько запчастей, что приведет к увеличению среднего чека на заказ.</li>
+        <li>Если пользователи смогут одновременно искать запчасти по нескольким параметрам (артикул, наименование, категория, описание детали), то это сократит время поиска и увеличит конверсию.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="personas">
+    <div class="col">
+      <h2>Персоны</h2>
+      <p>Создание персон для такой B2B-функции — это не просто формальность, а фундамент для проектирования интерфейса.</p>
+      <p>В нише спецтехники ошибка в подборе или долгий поиск стоят огромных денег (простой техники). Поэтому мультипоиск должен работать не просто «правильно», а идеально подстраиваться под сценарии конкретных людей.</p>
+      <div class="personas">
+        <article class="persona">
+          <h3>Алексей</h3>
+          <p class="persona-sub">Закупщик в строительной компании<br>Возраст: 38 лет</p>
+          <dl>
+            <dt>Роль</dt><dd>Менеджер по снабжению</dd>
+            <dt>Компания</dt><dd>Средняя строительная организация (20–30 объектов)</dd>
+            <dt>Цель</dt><dd><ol><li>Найти нужные запчасти по спецификации</li><li>Быстро сравнить цены и сроки поставки</li><li>Отправить заявку поставщикам</li></ol></dd>
+            <dt>Боли</dt><dd><ol><li>Много позиций, не хочется искать по одной</li><li>Разные форматы артикула и наименования</li><li>Не хватает гибкости при массовой работе</li></ol></dd>
+            <dt>Уровень цифровой грамотности</dt><dd>Средний</dd>
+          </dl>
+        </article>
+        <article class="persona">
+          <h3>Ольга</h3>
+          <p class="persona-sub">Контент-менеджер у поставщика  Возраст: 31 год</p>
+          <dl>
+            <dt>Роль</dt><dd>Обработка запросов от клиентов</dd>
+            <dt>Компания</dt><dd>Поставщик спецтехники и запчастей</dd>
+            <dt>Цель</dt><dd><ol><li>Проверить наличие позиций по массовому запросу</li><li>Сформировать коммерческое предложение быстро</li></ol></dd>
+            <dt>Боли</dt><dd><ol><li>Получает запросы в экселе, не может быстро загрузить</li><li>Приходится искать вручную по каждой позиции</li></ol></dd>
+            <dt>Уровень цифровой грамотности</dt><dd>Высокий</dd>
+          </dl>
+        </article>
+        <article class="persona">
+          <h3>Николай</h3>
+          <p class="persona-sub">Механик на складе<br>Возраст: 45 лет</p>
+          <dl>
+            <dt>Роль</dt><dd>Указывает необходимые позиции для ремонта</dd>
+            <dt>Компания</dt><dd>Сервисный центр при карьере</dd>
+            <dt>Цель</dt><dd><ol><li>Быстро найти аналоги по старым артикулам</li><li>Передать список для закупки</li></ol></dd>
+            <dt>Боли</dt><dd><ol><li>Не стандартизированные наименования</li><li>Не понимает, какие товары уже есть у поставщиков</li></ol></dd>
+            <dt>Уровень цифровой грамотности</dt><dd>Низкий</dd>
+          </dl>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="interviews">
+    <div class="col">
+      <h2>Глубинное интервью</h2>
+      <p>Цель исследования: понять потребности и боли пользователей а также собрать инсайты о том, как они ищут и выбирают запчасти, чтобы улучшить процесс поиска.</p>
+      <p>По результатам глубинного интервью мне удалось выяснить какой функционал поиска хотят видеть пользователи:</p>
+      <ul class="list list--dash">
+        <li>Пользователи хотят ускорить процесс поиска и упростить одновременное управление несколькими запросами. Необходимо разработать функционал, позволяющий вводить несколько запросов сразу и получать результаты в отдельных таблицах.</li>
+        <li>Пользователи хотят иметь возможность, скопировать столбец с артиклами или наименованиями из Excel и вставить его в поисковую строку.</li>
+        <li>Пользователи могут испытывать трудности с большим количеством информации на экране, поэтому важно разработать интуитивно понятный интерфейс отображения результатов, возможно, с возможностью сворачивания или скрытия ненужных таблиц.</li>
+        <li>Необходимо дать возможность по редактированию запросов и удалению ненужных. Также необходимо реализовать функционал фильтрации и сортировки по каждому запросу.</li>
+        <li>Пользователи хотели бы получить функционал сохранения поисковых запросов.</li>
+        <li>Возможность добавления в корзину из таблицы не переходя в карточку товара.</li>
+        <li>Есть опасения, что интерфейс может стать сложным для восприятия, особенно при большом количестве запросов. Необходимо тщательно проработать дизайн и провести юзабилити-тестирования.</li>
+      </ul>
+      <h3>Выводы:</h3>
+      <p>Изучив запросы пользователей, я пришел к следующим выводам:</p>
+      <ul class="list list--dash">
+        <li>27% пользователей формируют корзину из 5 и более запросов, прежде чем отправить заказа на согласование;</li>
+        <li>68% пользователей формируют корзину из 2 и более запросов, прежде чем отправить заказа на согласование;</li>
+        <li>22% пользователей используют фильтрацию и сортировку в результатах поиска.</li>
+      </ul>
+      <div class="note"><p>Проведя глубинки, мы поняли что гипотезы подтвердились и функционалу быть!</p></div>
+    </div>
+  </section>
+
+  <section id="competitors">
+    <div class="col">
+      <h2>Анализ конкурентов</h2>
+      <p>Функционала мульти поиска у наших прямых конкурентов нет, мы пробовали найти из смежных областей, похожей реализации мы не нашли. Я подобрал то что на мой взгляд было нам ближе всего по реализации.</p>
+      <div class="note"><p>Зачем делать анализ, если никто не реализует данную функцию?</p><ol><li>Изучить опыт и ошибки других маркетплейсов (прямых и косвенных конкурентов).</li><li>Конкурентный анализ позволяет понять, какие функции и возможности поиска уже являются стандартом в индустрии, и какие из них пользователи считают необходимыми.</li></ol></div>
+      <h3>Выводы:</h3>
+      <ul class="list list--dash">
+        <li>Все конкуренты дают возможность отфильтровать и отсортировать товары, на странице предложений;</li>
+        <li>Все конкуренты показывают в какой категории происходит поиск по запросу;</li>
+        <li>Все конкуренты дают возможность добавить товар в корзину не заходя в карточку товара.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="solution">
+    <div class="col">
+      <h2>Решение</h2>
+      <p>После проведения исследований я приступил к разработке макетов. В сценарии мультипоиска пользователь вводит наименование, ключевое слово, бренд или артикул — через запятую, также система должна уметь автоматически распознавать разрывов строк (для копипаста из эксель). Каждый такой запрос должен отображаться в отдельной таблице.</p>
+    </div>
+    <figure>
+      <a href="img/01 — первая итерация.jpg" target="_blank"><img src="img/01 — первая итерация.jpg" width="2079" height="1713" alt="Первая итерация мультипоиска: запросы в поисковой строке, по таблице на каждый запрос" loading="lazy"></a>
+      <figcaption>Первая итерация: запросы через запятую в поисковой строке, результаты каждого — в своей таблице.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/02 — ввод списка.jpg" target="_blank"><img src="img/02 — ввод списка.jpg" width="2079" height="1388" alt="Ввод списка: столбец из Excel разделён на запросы" loading="lazy"></a>
+      <figcaption>Ввод списка: столбец из Excel вставили в строку поиска — система разделила его на запросы и определила, что в каждом: название или артикул.</figcaption>
+    </figure>
+  </section>
+
+  <section id="problems">
+    <div class="col">
+      <h2>Проблемы при отрисовке</h2>
+      <p>После подготовки первой концепции стало очевидно, что использовать поисковую строку для хранения запросов — неэффективно. Требовался отдельный функционал, который позволял бы гибко работать с сохранёнными запросами и управлять ими.</p>
+    </div>
+    <figure>
+      <a href="img/03 — чипсы запросов.jpg" target="_blank"><img src="img/03 — чипсы запросов.jpg" width="2079" height="576" alt="Чипсы запросов под заголовком страницы" loading="lazy"></a>
+      <figcaption>Запросы вынесены из строки поиска в чипсы: в каждой — число найденных товаров и крестик, чтобы убрать запрос.</figcaption>
+    </figure>
+    <div class="col">
+      <p>Для более гибкой работы с запросами, добавил чипсы.В чипсах отображаются запросы:</p>
+      <ul class="list list--dash">
+        <li>Можно по отдельности посмотреть каждый запрос, нажав на выбранную чипсу;</li>
+        <li>Удалить ненужные запросы, нажав на кнопку “Удалить” в выбранной чипсе.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="final">
+    <div class="col">
+      <h2>Финализация макетов</h2>
+      <p>После формирования мультизапроса пользователь может добавить нужную позицию в избранное или в корзину, нажав на необходимую кнопку по ховеру выбранной строки.</p>
+    </div>
+    <figure class="demo">
+      <div class="demo-board">
+      <div class="browser">
+        <div class="chrome"><i></i><i></i><i></i><span class="url">getalon.ru</span></div>
+        <div class="port"><div class="stage" id="stage"></div></div>
+      </div>
+      </div>
+      <figcaption>Сценарий на десктопе: вставили список из Excel, собрали корзину из выдачи и отправили заявку.</figcaption>
+    </figure>
+    <div class="col">
+      <h3>Отображение в виде таблицы</h3>
+    </div>
+    <figure>
+      <a href="img/04 — таблица.jpg" target="_blank"><img src="img/04 — таблица.jpg" width="2079" height="2155" alt="Результаты мультипоиска таблицей" loading="lazy"></a>
+      <figcaption>Таблица: у каждого запроса своя шапка с сортировкой, «В корзину» и «В избранное» — прямо в строке, внизу — итог корзины.</figcaption>
+    </figure>
+    <div class="col">
+      <h3>Отображение в виде карточек</h3>
+    </div>
+    <figure>
+      <a href="img/05 — карточки.jpg" target="_blank"><img src="img/05 — карточки.jpg" width="2079" height="2380" alt="Результаты мультипоиска карточками" loading="lazy"></a>
+      <figcaption>Карточки в том же каркасе: наличие, склад и срок доставки видны без перехода в карточку товара.</figcaption>
+    </figure>
+    <div class="col">
+      <h3>Мобильная версия</h3>
+    </div>
+    <figure class="mdemo">
+      <div class="mboard">
+        <img src="img/06 — мобильная, ряд 1.jpg" width="2081" height="1399" alt="Мобильная версия: первая итерация, ввод списка и результаты списком">
+        <div class="mphone"><div class="mstage" id="mstage"></div></div>
+      </div>
+      <figcaption>Тот же путь в телефоне. Слева — первая итерация, справа — результаты списком, в центре — сценарий целиком: от списка из Excel до отправленной заявки.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/07 — мобильная, ряд 2.jpg" target="_blank"><img src="img/07 — мобильная, ряд 2.jpg" width="2081" height="1399" alt="Мобильная версия: сортировка, карточки и конец выдачи" loading="lazy"></a>
+      <figcaption>Сортировка внутри запроса в шторке, результаты карточками и конец выдачи: пустой запрос и свёрнутая группа.</figcaption>
+    </figure>
+  </section>
+
+  <section id="results">
+    <div class="col">
+      <h2>Результат</h2>
+      <p>После формирования мультизапроса пользователь может добавить нужную позицию в избранное или в корзину, нажав на необходимую кнопку по ховеру выбранной строки.</p>
+      <p>После внедрения функционала мультипоиска на платформе, нам удалось значительно улучшить ключевые метрики. Эти изменения позволили оптимизировать пользовательский опыт и повысить общую эффективность работы маркетплейса. Что конкретно изменилось:</p>
+      <div class="rows">
+        <div class="row"><b>−41%</b><span>Среднее время формирования корзины уменьшилось на 41%.</span></div>
+        <div class="row"><b>+18%</b><span>После запуска функционала средний чек увеличился на 18%, поскольку пользователи стали чаще добавлять в корзину сразу несколько позиций.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="next">
+    <div class="col">
+      <small>Следующий кейс</small>
+      <a class="big" href="../photoindustry/">Photoindustry</a>
+      <p>Агрегатор для организации съемочного процесса под ключ.</p>
+      <a class="all" href="../#cases">← Все кейсы</a>
+    </div>
+  </footer>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__in">
+    <span class="foot__label">Связаться</span><br>
+    <a class="foot__big" href="https://t.me/kaa87" target="_blank" rel="noopener">Telegram</a>
+    <div class="foot__cols">
+      <div>
+        <span class="foot__h">Сайт</span>
+        <a href="../">Главная</a>
+        <a href="../#cases">Кейсы</a>
+        <a href="../#experience">Обо мне</a>
+      </div>
+      <div>
+        <span class="foot__h">Кейсы</span>
+        <a href="../vk/">Сервисы VK</a>
+        <a href="../remarks/">Замечания</a>
+        <a href="../multisearch/">Мульти-поиск</a>
+        <a href="../photoindustry/">Photoindustry</a>
+        <a href="../iyno/">IYNO</a>
+        <a href="../gup/">Global Unit Pay</a>
+      </div>
+      <div>
+        <span class="foot__h">Контакты</span>
+        <a href="https://t.me/kaa87" target="_blank" rel="noopener">Telegram</a>
+        <a href="https://www.linkedin.com/in/alexander-krapivin-8b076125b/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://www.behance.net/alex663767fb1e" target="_blank" rel="noopener">Behance</a>
+      </div>
+      <div>
+        <span class="foot__h">Резюме</span>
+        <a href="../assets/krapivin-cv.pdf" download="Крапивин Александр — резюме.pdf">Скачать PDF</a>
+        <a href="https://hh.ru/resume/20ac03e5ff09971fc40039ed1f787859566f76" target="_blank" rel="noopener">Резюме на hh.ru</a>
+      </div>
+    </div>
+    <div class="foot__bottom"><span>© 2026 Александр Крапивин</span><a href="#">Наверх ↑</a></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+  const set = i => links.forEach((a, j) => a.classList.toggle('on', j === i));
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) set(secs.indexOf(e.target));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  secs.forEach(s => s && io.observe(s));
+  set(0);
+  // оглавление появляется, когда шапка кейса ушла с экрана
+  const toc = document.querySelector('.toc');
+  new IntersectionObserver(([e]) => toc.classList.toggle('show', !e.isIntersecting))
+    .observe(document.querySelector('.hero'));
+  // и прячется над тёмным подвалом
+  new IntersectionObserver(([e]) => toc.classList.toggle('off', e.isIntersecting))
+    .observe(document.querySelector('.foot'));
+})();
+// Анимация: сценарий мультипоиска на десктопе — от списка из Excel до отправленной заявки.
+// Экраны и координаты — из макетов Figma (страница 1440 × 900).
+(() => {
+  const A = {"shots": {"home": {"src": "img/anim/1-home.jpg", "h": 900}, "input": {"src": "img/anim/2-input.jpg", "h": 900}, "empty": {"src": "img/anim/3-empty.jpg", "h": 1418}, "cards": {"src": "img/anim/5-cards.jpg", "h": 1675}, "cart": {"src": "img/anim/6-cart.jpg", "h": 1083}, "sent": {"src": "img/anim/7-sent.jpg", "h": 900}}, "crop": "img/anim/4-full.jpg", "bars": ["img/anim/8-bar-1.jpg", "img/anim/8-bar-2.jpg", "img/anim/8-bar-3.jpg"], "barH": 81, "p": {"order": {"x": 1309, "y": 860}, "send": {"x": 1200, "y": 414}, "search": {"x": 530, "y": 40}, "find": {"x": 896, "y": 452}, "cards": {"x": 1380, "y": 150}}, "r": {"btnV": {"x": 1227.0, "y": 477.5, "w": 148.0, "h": 40.0}, "btnB": {"x": 1227.0, "y": 943.5, "w": 148.0, "h": 40.0}, "stepV": {"x": 1227.0, "y": 477.5, "w": 148.0, "h": 40.0}, "stepB": {"x": 1227.0, "y": 943.5, "w": 148.0, "h": 40.0}, "cnt": {"x": 1285.0, "y": 11.5, "w": 18.0, "h": 18.0}}};
+  const stage = document.getElementById('stage');
+  if (!stage) return;
+  const box = stage.closest('.browser');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const VH = 900;
+
+  // экраны: длинная страница едет внутри окна браузера
+  const scr = {}, page = {}, sy = {};
+  for (const [k, s] of Object.entries(A.shots)) {
+    const d = document.createElement('div');
+    d.className = 'scr';
+    const p = document.createElement('div');
+    p.className = 'page';
+    p.innerHTML = '<img src="' + s.src + '" alt="">';
+    d.appendChild(p);
+    stage.appendChild(d);
+    scr[k] = d; page[k] = p; sy[k] = 0;
+  }
+  // шапка сайта закреплена: при прокрутке страница уезжает под неё (вырезка верха того же экрана)
+  const HEAD = 80; // высота шапки в макете
+  const head = {};
+  for (const k of ['empty', 'cards', 'cart']) {
+    const h = document.createElement('div');
+    h.className = 'fixhead';
+    Object.assign(h.style, { height: HEAD + 'px', backgroundImage: 'url("' + A.shots[k].src + '")' });
+    scr[k].appendChild(h);
+    head[k] = h;
+  }
+  // степперы поверх кнопок «В корзину» — вырезки из макета с заполненной корзиной
+  const crop = (at, from) => {
+    const o = document.createElement('div');
+    o.className = 'ov';
+    Object.assign(o.style, {
+      left: at.x + 'px', top: at.y + 'px', width: from.w + 'px', height: from.h + 'px',
+      backgroundImage: 'url("' + A.crop + '")', backgroundPosition: -from.x + 'px ' + -from.y + 'px',
+    });
+    page.empty.appendChild(o);
+    return o;
+  };
+  const ovV = crop(A.r.stepV, A.r.stepV);   // двигатель: 1 шт.
+  const ovB1 = crop(A.r.stepB, A.r.stepV);  // ковш: 1 шт.
+  const ovB2 = crop(A.r.stepB, A.r.stepB);  // ковш: 2 шт.
+  const cnt = document.createElement('div');
+  cnt.className = 'cnt';
+  Object.assign(cnt.style, { left: A.r.cnt.x + 'px', top: A.r.cnt.y + 'px', minWidth: A.r.cnt.w + 'px', height: A.r.cnt.h + 'px' });
+  head.empty.appendChild(cnt); // счётчик корзины — в закреплённой шапке
+
+  // панель корзины прилипает к низу окна и обновляется после каждого добавления
+  const bar = document.createElement('div');
+  bar.className = 'bar';
+  bar.style.height = A.barH + 'px';
+  stage.appendChild(bar);
+  for (const src of A.bars) new Image().src = src;
+  function setBar(i) {
+    bar.style.backgroundImage = 'url("' + A.bars[i] + '")';
+    bar.classList.add('on');
+  }
+  function dropBar() {
+    bar.getAnimations().forEach(a => a.cancel());
+    bar.style.transition = 'none';
+    bar.classList.remove('on');
+    void bar.offsetHeight;
+    bar.style.transition = '';
+  }
+
+  const cursor = document.createElement('div');
+  cursor.className = 'cursor';
+  cursor.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5 19.5 13l-6.6 1.1 3.9 7-2.7 1.5-3.9-7.1L5 20z" fill="#18181F" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  stage.appendChild(cursor);
+  const arrow = cursor.firstChild;
+  const ring = document.createElement('div'); ring.className = 'ring'; stage.appendChild(ring);
+  const key = document.createElement('div'); key.className = 'key'; key.textContent = '⌘ V'; stage.appendChild(key);
+
+  // масштаб окна под ширину блока
+  const port = stage.parentElement;
+  new ResizeObserver(() => { stage.style.transform = 'scale(' + port.clientWidth / 1440 + ')'; }).observe(port);
+
+  // время идёт, только пока окно на экране
+  let visible = false;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: .3 }).observe(box);
+  const wait = ms => new Promise(res => {
+    let left = ms, last = performance.now();
+    const tick = t => { if (visible) left -= t - last; last = t; left <= 0 ? res() : requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+
+  let cur = null, cx = 760, cy = 600;
+  function show(k, instant) {
+    for (const [n, d] of Object.entries(scr)) {
+      d.style.transition = instant || reduce ? 'none' : '';
+      d.classList.toggle('on', n === k);
+    }
+    cur = k;
+  }
+  function setScroll(k, y, instant) {
+    const p = page[k];
+    y = Math.max(0, Math.min(y, A.shots[k].h - VH));
+    p.style.transition = instant || reduce ? 'none' : '';
+    p.style.transform = 'translateY(' + -y + 'px)';
+    if (instant) void p.offsetHeight; // зафиксировать положение, чтобы следующая прокрутка шла от него
+    sy[k] = y;
+  }
+  async function scrollTo(k, y) { setScroll(k, y); await wait(reduce ? 0 : 950); }
+  function place(x, y, instant) {
+    cx = x; cy = y;
+    cursor.style.transition = instant || reduce ? 'none' : '';
+    cursor.style.transform = 'translate(' + (x - 6) + 'px,' + (y - 3) + 'px)';
+  }
+  // точка задаётся в координатах страницы; на экране — с учётом прокрутки
+  async function moveTo(p) { place(p.x, p.y - sy[cur]); await wait(reduce ? 0 : 800); }
+  // точка на панели корзины — панель не прокручивается
+  async function moveScreen(p) { place(p.x, p.y); await wait(reduce ? 0 : 800); }
+  async function click() {
+    if (!reduce) {
+      ring.style.left = cx + 'px'; ring.style.top = cy + 'px';
+      ring.animate([{ transform: 'scale(.4)', opacity: 1 }, { transform: 'scale(1.3)', opacity: 0 }], { duration: 480, easing: 'ease-out' });
+      // нажатие: сжимается только стрелка, от кончика; положение курсора не трогаем
+      arrow.animate([{ transform: 'scale(1)' }, { transform: 'scale(.84)' }, { transform: 'scale(1)' }], { duration: 240 });
+    }
+    await wait(300);
+  }
+  async function paste() {
+    key.style.left = cx + 26 + 'px'; key.style.top = cy + 22 + 'px';
+    if (!reduce) key.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none', offset: .25 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: 900 });
+    await wait(650);
+  }
+  const mid = r => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+  const count = n => { cnt.textContent = n; cnt.style.display = n ? 'flex' : 'none'; };
+
+  async function run() {
+    for (;;) {
+      // новый круг: плавно на главную, остальное сбрасываем уже под ней
+      show('home');
+      cursor.style.opacity = 0; // курсор гаснет и появляется в начале — без перелёта через экран
+      await wait(350);
+      for (const o of [ovV, ovB1, ovB2]) o.style.display = 'none';
+      count(0);
+      for (const k in scr) if (k !== 'home') setScroll(k, 0, true);
+      place(760, 600, true);
+      void cursor.offsetWidth;
+      cursor.style.transition = ''; cursor.style.opacity = 1;
+      await wait(700);
+      // 1. вставили список из Excel в строку поиска
+      await moveTo(A.p.search); await click(); await paste();
+      show('input'); await wait(2000);
+      // 2. «Найти всё» — своя таблица на каждый запрос
+      await moveTo(A.p.find); await click();
+      show('empty'); await wait(1500);
+      // 3. в корзину прямо из строк — внизу появляется панель с суммой
+      await moveTo(mid(A.r.btnV)); await click();
+      ovV.style.display = 'block'; count(1); setBar(0);
+      await wait(1100);
+      await scrollTo('empty', A.r.btnB.y - 480);
+      await moveTo(mid(A.r.btnB)); await click();
+      ovB1.style.display = 'block'; count(2); setBar(1);
+      await wait(700);
+      await moveTo({ x: A.r.stepB.x + A.r.stepB.w - 22, y: A.r.stepB.y + A.r.stepB.h / 2 }); await click();
+      ovB2.style.display = 'block'; ovB1.style.display = 'none'; setBar(2);
+      await wait(1000);
+      // 4. тот же результат карточками
+      await scrollTo('empty', 0);
+      await moveTo(A.p.cards); await click();
+      show('cards'); await wait(1100);
+      await scrollTo('cards', 520); await wait(700);
+      // 5. «Оформить заявку» на панели → корзина
+      await moveScreen(A.p.order); await click();
+      show('cart');
+      if (!reduce) bar.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' });
+      await wait(350); dropBar();
+      await wait(2000);
+      // 6. «Отправить заявку» → подтверждение
+      await moveTo(A.p.send); await click();
+      show('sent'); await wait(3400);
+    }
+  }
+  place(760, 600, true);
+  run();
+})();
+
+// Мобильная анимация: тот же сценарий в центральном телефоне доски — от списка из Excel до отправленной заявки.
+// Экраны и точки касаний — из макетов Figma (экран 390 × 844).
+(() => {
+  const M = {"shots": {"home": {"src": "img/manim/m-home.jpg", "h": 844}, "input": {"src": "img/manim/m-input.jpg", "h": 844}, "feed": {"src": "img/manim/m-feed.jpg", "h": 2299}, "cards": {"src": "img/manim/m-cards.jpg", "h": 844}, "cart": {"src": "img/manim/m-cart.jpg", "h": 844}, "sent": {"src": "img/manim/m-sent.jpg", "h": 844}}, "crop": "img/manim/m-feedFull.jpg", "bars": ["img/manim/m-bar-1.jpg", "img/manim/m-bar-2.jpg", "img/manim/m-bar-3.jpg"], "bar": {"x": 12.0, "y": 685.0, "w": 366, "h": 64}, "headH": 112, "tabY": 759.0, "p": {"search": {"x": 106, "y": 80}, "find": {"x": 258, "y": 775}, "cards": {"x": 354, "y": 188}, "order": {"x": 282, "y": 717}, "send": {"x": 282, "y": 774}}, "r": {"btnV": {"x": 280.0, "y": 556.0, "w": 94.0, "h": 36.0}, "btnB": {"x": 280.0, "y": 1302.0, "w": 94.0, "h": 36.0}, "stepV": {"x": 266.0, "y": 556.0, "w": 108.0, "h": 36.0}, "stepB": {"x": 266.0, "y": 1302.0, "w": 108.0, "h": 36.0}, "cnt": {"x": 273.8, "y": 762.0, "w": 18.0, "h": 18.0}, "search": {"x": 16.0, "y": 58.0, "w": 358.0, "h": 44.0}, "sheetY": 359.0}, "phone": {"left": 37.254901960784316, "top": 8.949416342412452, "w": 25.49019607843137, "h": 82.10116731517509, "rx": 11.282051282051283, "ry": 5.213270142180095}};
+  const stage = document.getElementById('mstage');
+  if (!stage) return;
+  const phone = stage.parentElement;
+  const board = phone.parentElement;
+  Object.assign(phone.style, {
+    left: M.phone.left + '%', top: M.phone.top + '%', width: M.phone.w + '%', height: M.phone.h + '%',
+    borderRadius: M.phone.rx + '% / ' + M.phone.ry + '%',
+  });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const VH = 844;
+  const div = (cls, parent) => { const d = document.createElement('div'); d.className = cls; (parent || stage).appendChild(d); return d; };
+
+  // экраны; «заявка отправлена» — не экран, а шторка поверх корзины
+  const scr = {}, page = {}, sy = {};
+  for (const [k, s] of Object.entries(M.shots)) {
+    if (k === 'sent') continue;
+    scr[k] = div('mscr');
+    page[k] = div('mpage', scr[k]);
+    page[k].innerHTML = '<img src="' + s.src + '" alt="">';
+    sy[k] = 0;
+  }
+  // лента: статус-бар с поиском и таб-бар закреплены, между ними прокручивается выдача
+  const fix = (y, h, src, by) => Object.assign(div('mfix', scr.feed).style, {
+    top: y + 'px', height: h + 'px', backgroundImage: 'url("' + src + '")', backgroundPosition: '0 ' + -by + 'px',
+  });
+  fix(0, M.headH, M.shots.feed.src, 0);
+  fix(M.tabY, VH - M.tabY, M.shots.home.src, M.tabY);
+  const cnt = div('cnt', scr.feed);
+  Object.assign(cnt.style, { left: M.r.cnt.x + 'px', top: M.r.cnt.y + 'px', minWidth: M.r.cnt.w + 'px', height: M.r.cnt.h + 'px', zIndex: 3 });
+  // степперы поверх кнопок «В корзину» — вырезки из ленты с заполненной корзиной
+  const crop = (at, from) => {
+    const o = div('mov', page.feed);
+    Object.assign(o.style, {
+      left: at.x + 'px', top: at.y + 'px', width: from.w + 'px', height: from.h + 'px',
+      backgroundImage: 'url("' + M.crop + '")', backgroundPosition: -from.x + 'px ' + -from.y + 'px',
+    });
+    return o;
+  };
+  const ovV = crop(M.r.stepV, M.r.stepV), ovB1 = crop(M.r.stepB, M.r.stepV), ovB2 = crop(M.r.stepB, M.r.stepB);
+
+  // плавающая панель корзины над таб-баром
+  const bar = div('mbar');
+  Object.assign(bar.style, { left: M.bar.x + 'px', top: M.bar.y + 'px', width: M.bar.w + 'px', height: M.bar.h + 'px' });
+  for (const src of M.bars.concat([M.shots.sent.src, M.crop])) new Image().src = src;
+  const setBar = i => { bar.style.backgroundImage = 'url("' + M.bars[i] + '")'; bar.classList.add('on'); };
+  const instant = (el, fn) => { el.style.transition = 'none'; fn(); void el.offsetHeight; el.style.transition = ''; };
+  // шторка «Заявка отправлена»: затемнение и нижняя часть макета выезжают поверх корзины
+  const dim = div('mdim');
+  const sheet = div('msheet');
+  Object.assign(sheet.style, { top: M.r.sheetY + 'px', height: VH - M.r.sheetY + 'px', backgroundImage: 'url("' + M.shots.sent.src + '")', backgroundPosition: '0 ' + -M.r.sheetY + 'px' });
+  // «Вставить» — системный пузырь; строка поиска у самого верха, поэтому он под ней
+  const PASTE = { x: M.r.search.x + 36, y: M.r.search.y + M.r.search.h + 10 };
+  const paste = div('paste');
+  paste.textContent = 'Вставить';
+  Object.assign(paste.style, { left: PASTE.x + 'px', top: PASTE.y + 'px' });
+  const touch = div('touch');
+
+  // масштаб экрана под размер телефона на доске
+  new ResizeObserver(() => { stage.style.transform = 'scale(' + phone.clientWidth / 390 + ')'; }).observe(phone);
+  // время идёт, только пока доска на экране
+  let visible = false;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: .3 }).observe(board);
+  const wait = ms => new Promise(res => {
+    let left = ms, last = performance.now();
+    const tick = t => { if (visible) left -= t - last; last = t; left <= 0 ? res() : requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+
+  let cur = null;
+  function show(k) { for (const [n, d] of Object.entries(scr)) { d.style.transition = reduce ? 'none' : ''; d.classList.toggle('on', n === k); } cur = k; }
+  function setScroll(k, y, now) {
+    const p = page[k];
+    y = Math.max(0, Math.min(y, M.shots[k].h - VH));
+    p.style.transition = now || reduce ? 'none' : '';
+    p.style.transform = 'translateY(' + -y + 'px)';
+    if (now) void p.offsetHeight;
+    sy[k] = y;
+  }
+  const onScreen = p => ({ x: p.x, y: p.y - (sy[cur] || 0) });
+  // касание: точка появляется, «нажимает» и гаснет; действие — в момент нажатия
+  async function tap(p) {
+    touch.style.left = p.x + 'px'; touch.style.top = p.y + 'px';
+    if (!reduce) touch.animate([
+      { opacity: 0, transform: 'scale(1.3)' }, { opacity: 1, transform: 'scale(1)', offset: .4 },
+      { opacity: 1, transform: 'scale(.82)', offset: .62 }, { opacity: 0, transform: 'scale(1)' },
+    ], { duration: 760, easing: 'ease-out' });
+    await wait(reduce ? 0 : 480);
+  }
+  // прокрутка жестом: палец ведёт ленту вверх или вниз
+  async function swipe(k, y) {
+    const up = y > sy[k];
+    touch.style.left = '290px'; touch.style.top = (up ? 600 : 320) + 'px';
+    if (!reduce) touch.animate([
+      { opacity: 0, transform: 'none' }, { opacity: 1, transform: 'none', offset: .15 },
+      { opacity: 1, transform: 'translateY(' + (up ? -260 : 260) + 'px)', offset: .75 },
+      { opacity: 0, transform: 'translateY(' + (up ? -280 : 280) + 'px)' },
+    ], { duration: 900, easing: 'ease-in-out' });
+    await wait(reduce ? 0 : 140);
+    setScroll(k, y);
+    await wait(reduce ? 0 : 900);
+  }
+  const mid = r => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+  const count = n => { cnt.textContent = n; cnt.style.display = n ? 'flex' : 'none'; };
+
+  async function run() {
+    for (;;) {
+      // новый круг: на главную; шторка гаснет вместе с корзиной, остальное сбрасывается под главной
+      show('home');
+      if (!reduce) for (const el of [dim, sheet]) el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' });
+      await wait(400);
+      for (const el of [dim, sheet]) { instant(el, () => el.classList.remove('on')); el.getAnimations().forEach(a => a.cancel()); }
+      await wait(150);
+      for (const o of [ovV, ovB1, ovB2]) o.style.display = 'none';
+      count(0);
+      for (const k in page) setScroll(k, 0, true);
+      instant(bar, () => bar.classList.remove('on'));
+      await wait(700);
+      // 1. касание строки поиска → «Вставить» → список из Excel разобран на запросы
+      await tap(M.p.search);
+      paste.classList.add('on');
+      await wait(650);
+      await tap({ x: PASTE.x + paste.offsetWidth / 2, y: PASTE.y + paste.offsetHeight / 2 });
+      paste.classList.remove('on');
+      show('input'); await wait(2300);
+      // 2. «Найти всё»
+      await tap(M.p.find);
+      show('feed'); await wait(1400);
+      // 3. в корзину прямо из строк — появляется панель с суммой
+      await tap(onScreen(mid(M.r.btnV)));
+      ovV.style.display = 'block'; count(1); setBar(0);
+      await wait(1100);
+      await swipe('feed', M.r.btnB.y - 470);
+      await wait(300);
+      await tap(onScreen(mid(M.r.btnB)));
+      ovB1.style.display = 'block'; count(2); setBar(1);
+      await wait(800);
+      await tap(onScreen({ x: M.r.stepB.x + M.r.stepB.w - 18, y: M.r.stepB.y + M.r.stepB.h / 2 }));
+      ovB2.style.display = 'block'; ovB1.style.display = 'none'; setBar(2);
+      await wait(1100);
+      // 4. тот же результат карточками
+      await swipe('feed', 0);
+      await wait(200);
+      await tap(onScreen(M.p.cards));
+      show('cards');
+      await wait(400);
+      instant(bar, () => bar.classList.remove('on')); // у экрана карточек своя панель на том же месте
+      await wait(1200);
+      // 5. «Оформить заявку» → корзина
+      await tap(M.p.order);
+      show('cart'); await wait(2300);
+      // 6. «Отправить заявку» → шторка подтверждения
+      await tap(M.p.send);
+      dim.classList.add('on'); sheet.classList.add('on');
+      await wait(3800);
+    }
+  }
+  run();
+})();
+
+</script>
+<script>
+  // тёмная тема: кнопка в шапке, выбор помнится и общий с главной
+  (() => {
+    const root = document.documentElement, btn = document.querySelector('.theme');
+    const apply = (dark) => {
+      if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+      btn.setAttribute('aria-label', dark ? 'Включить светлую тему' : 'Включить тёмную тему');
+    };
+    apply(root.dataset.theme === 'dark');
+    btn.addEventListener('click', () => {
+      const dark = root.dataset.theme !== 'dark';
+      apply(dark);
+      try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+    });
+  })();
+</script>
+</body>
+</html>

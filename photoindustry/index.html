@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photoindustry — кейс</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&family=IBM+Plex+Mono:wght@400&family=Inter:wght@600;700&display=swap" rel="stylesheet">
+<script>try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+<style>
+  :root {
+    --bg: #FFFFFF; /* было #F2F2EF — пробуем белый */
+    --ink: #121212;
+    --text: #2A2A28;
+    --muted: #6E6E6A;
+    --line: rgba(0, 0, 0, .1);
+    --pill: #E5E5E1;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  body {
+    margin: 0; color: var(--ink); background-color: var(--bg);
+    font: 400 16px/1.5 "Onest", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 60px; }
+
+  /* Навигация */
+  .nav { position: fixed; inset: 16px 32px auto; display: flex; justify-content: space-between; gap: 8px; z-index: 10; pointer-events: none; }
+  .nav > div { display: flex; gap: 8px; pointer-events: auto; }
+  /* капсулы шапки — прозрачное стекло: полупрозрачный белый + размытие того, что под ними; скругление ~ четверть высоты (по скриншоту Саши) */
+  .pill { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 10px; background: rgba(255, 255, 255, .42); -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), 0 0 0 1px rgba(0, 0, 0, .06); font-size: 16px; font-weight: 500; transition: background .2s; }
+  .pill:hover { background: rgba(255, 255, 255, .72); }
+  @media (max-width: 1220px) { .contact { display: none; } }
+
+  /* Шапка кейса */
+  .head { width: min(1040px, 100%); margin: 0 auto; }
+  .kicker { display: flex; justify-content: space-between; margin-top: 190px; font-size: 13px; letter-spacing: .03em; text-transform: uppercase; }
+  /* как в «Замечаниях» и VK (12.12): заголовок фразой, под ним подзаголовок, линия и факты в один ряд */
+  .title { margin: 28px 0 0 -.04em; max-width: 1000px; font-size: clamp(40px, 6vw, 84px); line-height: .98; font-weight: 500; letter-spacing: -.045em; }
+  .hero { margin-top: 40px; }
+  .tagline { margin: 0; max-width: 720px; font-size: 21px; line-height: 1.45; color: var(--ink); }
+  .meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 48px 0 0; padding-top: 28px; border-top: 1px solid var(--line); }
+  .meta dt { font-size: 14px; line-height: 1.3; color: var(--muted); }
+  .meta dd { margin: 6px 0 0; font-size: 16px; line-height: 1.35; }
+
+  /* Текст и картинки */
+  .col { width: min(1040px, 100%); margin: 0 auto; }
+  section { padding-top: 72px; scroll-margin-top: 40px; } /* 13.12 Саша: отступы между разделами меньше — сначала на 40 %, потом ещё на 20 % (было 150, на телефоне 96) */
+  h2 { margin: 0 0 28px; font-size: 38px; line-height: 1.06; font-weight: 500; letter-spacing: -.025em; }
+  h3 { margin: 52px 0 18px; font-size: 24px; line-height: 1.2; font-weight: 500; letter-spacing: -.015em; }
+  p { margin: 0 0 20px; font-size: 20px; line-height: 1.6; color: var(--text); }
+  figure { width: min(1040px, 100%); margin: 56px auto 0; }
+  figure + figure { margin-top: 40px; }
+  figure + .col { margin-top: 48px; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 14px; background: #E2E2DE; }
+  figure a { display: block; cursor: zoom-in; }
+  figcaption { margin-top: 12px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+
+  /* Списки */
+  .list { margin: 8px 0 18px; padding: 0; list-style: none; counter-reset: n; }
+  .list li { position: relative; padding: 16px 0 16px 40px; border-top: 1px solid var(--line); font-size: 20px; line-height: 1.55; color: var(--text); counter-increment: n; }
+  .list li:last-child { border-bottom: 1px solid var(--line); }
+  .list li::before { content: "0" counter(n); position: absolute; left: 0; top: 22px; font: 400 12px/1 var(--mono); color: var(--muted); }
+  .list--dash li::before { content: "—"; top: 16px; font: 400 20px/1.55 "Onest", sans-serif; }
+  .list b { font-weight: 500; color: var(--ink); }
+
+  /* Выноска */
+  .note { margin: 40px 0 8px; padding: 30px 34px 32px; border-radius: 14px; background: #FFE9A6; }
+  .note p { margin: 0; font-size: 24px; line-height: 1.35; font-weight: 500; letter-spacing: -.01em; color: var(--ink); }
+  .note ol { margin: 18px 0 0; padding: 0 0 0 26px; }
+  .note li { margin-top: 8px; font-size: 18px; line-height: 1.5; color: var(--text); }
+  .note ul { margin: 14px 0 0; padding: 0 0 0 22px; }
+  .note b { font-weight: 600; }
+
+  /* Таблицы из Buildin */
+  .tbl { margin: 32px 0 24px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tbl table { width: 100%; min-width: 760px; border-collapse: collapse; }
+  .tbl th { padding: 0 20px 14px 0; border-bottom: 1px solid var(--ink); text-align: left; vertical-align: bottom; font: 400 12px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .02em; color: var(--muted); }
+  .tbl td { padding: 18px 20px 20px 0; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 16px; line-height: 1.5; color: var(--text); }
+  .tbl td:first-child { width: 19%; font-weight: 500; color: var(--ink); }
+  .tbl b { font-weight: 500; }
+
+  /* Персоны */
+  .personas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 36px; }
+  .persona { padding: 26px 24px 28px; border-radius: 14px; background: #E8E8E4; }
+  .persona h3 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
+  .persona-sub { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
+  .persona dl { margin: 20px 0 0; }
+  .persona dt { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font: 400 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .02em; color: var(--muted); }
+  .persona dd { margin: 6px 0 0; font-size: 16px; line-height: 1.45; color: var(--text); }
+  .persona dd ol { margin: 0; padding-left: 20px; }
+  .persona dd li + li { margin-top: 4px; }
+
+  /* Цифры результата */
+  .rows { margin: 36px 0 0; border-top: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; padding: 20px 0 22px; border-bottom: 1px solid var(--line); }
+  .row > b { font-size: 44px; line-height: 1; font-weight: 400; letter-spacing: -.03em; white-space: nowrap; }
+  .row span { padding-top: 6px; font-size: 19px; line-height: 1.5; color: var(--text); }
+  .row span b { font-weight: 500; color: var(--ink); }
+
+  /* Оглавление слева */
+  .toc { position: fixed; left: 32px; top: 50%; transform: translateY(-50%); z-index: 5; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+  .toc.show { opacity: 1; visibility: visible; }
+  .toc.show.off { opacity: 0; visibility: hidden; }
+  .toc a { position: relative; display: block; width: 44px; height: 19px; }
+  .toc a::before { content: ""; position: absolute; left: 0; top: 9px; width: 16px; height: 1px; background: rgba(0, 0, 0, .25); transition: width .25s, background .25s; }
+  .toc a.on::before { width: 28px; background: var(--ink); }
+  .toc a span { position: absolute; left: 44px; top: -1px; padding: 2px 8px; border-radius: 6px; background: var(--bg); font-size: 13px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .toc a:hover span { opacity: 1; }
+
+  /* Следующий кейс */
+  .next { margin-top: 82px; /* было 170 */ padding: 48px 0 80px; border-top: 1px solid var(--line); }
+  .next small { display: block; font: 400 12px/1 var(--mono); text-transform: uppercase; color: var(--muted); }
+  .next a.big { display: inline-block; margin-top: 18px; font-size: clamp(40px, 6vw, 84px); line-height: .95; font-weight: 500; letter-spacing: -.045em; text-transform: uppercase; }
+  .next a.big:hover { color: var(--muted); }
+  .next p { margin-top: 14px; max-width: 520px; }
+  .next .all { display: inline-block; margin-top: 28px; font-size: 15px; border-bottom: 1px solid var(--line); }
+
+  /* Проблема → решение */
+  .label { margin: 26px 0 8px; font: 400 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+  .rows--wide .row { grid-template-columns: 280px minmax(0, 1fr); }
+
+  /* Просмотр картинок поверх страницы */
+  body.lb-open { overflow: hidden; }
+  .lb { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 64px 88px 28px; background: #111214; opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
+  .lb.on { opacity: 1; visibility: visible; }
+  .lb-stage { display: block; max-width: 100%; max-height: calc(100vh - 140px); overflow: hidden; border-radius: 10px; }
+  .lb-stage img { display: block; margin: 0 auto; max-width: 100%; max-height: calc(100vh - 140px); width: auto; height: auto; cursor: zoom-in; }
+  .lb.zoom .lb-stage { overflow: auto; overscroll-behavior: contain; }
+  .lb.zoom .lb-stage img { flex: none; max-width: none; max-height: none; cursor: zoom-out; }
+  .lb-cap { max-width: 860px; margin: 16px 0 0; font-size: 14px; line-height: 1.45; text-align: center; color: rgba(255, 255, 255, .72); }
+  .lb-btn { position: absolute; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: rgba(255, 255, 255, .12); color: #fff; font: 400 22px/1 "Onest", sans-serif; cursor: pointer; transition: background .2s; }
+  .lb-btn:hover { background: rgba(255, 255, 255, .22); }
+  .lb-close { top: 16px; right: 24px; }
+  .lb-prev { left: 24px; top: 50%; margin-top: -22px; }
+  .lb-next { right: 24px; top: 50%; margin-top: -22px; }
+  .lb-count { position: absolute; top: 28px; left: 50%; transform: translateX(-50%); font: 400 12px/1 var(--mono); color: rgba(255, 255, 255, .6); }
+
+  @media (max-width: 1100px) { .toc { display: none; } .personas { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) {
+    .wrap { padding: 0 16px; }
+    .nav { inset: 12px 16px auto; }
+    .pill { height: 38px; padding: 0 14px; border-radius: 9px; font-size: 14px; }
+    .hide-m { display: none; }
+    .kicker { margin-top: 120px; font-size: 12px; }
+    .hero { margin-top: 28px; }
+    .tagline { font-size: 18px; }
+    .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; margin-top: 36px; padding-top: 24px; }
+    section { padding-top: 46px; }
+    h2 { font-size: 30px; }
+    h3 { font-size: 21px; margin-top: 40px; }
+    p, .list li { font-size: 16.5px; }
+    .list li { padding-left: 36px; }
+    .list li::before { top: 18px; }
+    .list--dash li::before { top: 16px; font-size: 16.5px; }
+    .note { padding: 22px 20px 24px; }
+    .note p { font-size: 19px; }
+    .note li { font-size: 16px; }
+    figure { margin-top: 36px; }
+    figure img { border-radius: 10px; }
+    .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .row > b { font-size: 34px; }
+    .lb { padding: 64px 12px 20px; }
+    .lb-prev, .lb-next { top: auto; bottom: 16px; margin: 0; }
+    .row span { font-size: 16px; }
+    .next { margin-top: 53px; } /* было 110 */
+  }
+  /* Подвал сайта (12.12): один на всех страницах — контакты, кейсы, резюме */
+  .foot { margin-top: 160px; padding: 96px 60px 36px; background: var(--ink); color: #fff; }
+  .foot__in { max-width: 1320px; margin: 0 auto; }
+  .foot__label, .foot__h, .foot__bottom { font: 400 12px/1.2 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: rgba(255, 255, 255, .5); }
+  .foot__big { display: inline-block; margin-top: 20px; font-size: clamp(48px, 8vw, 120px); line-height: .92; font-weight: 500; letter-spacing: -.05em; text-transform: uppercase; transition: opacity .2s; }
+  .foot__cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 96px; padding-top: 32px; border-top: 1px solid rgba(255, 255, 255, .14); }
+  .foot__h { display: block; margin-bottom: 18px; }
+  .foot__cols a { display: table; margin-bottom: 10px; font-size: 17px; line-height: 1.35; transition: opacity .2s; }
+  .foot a:hover { opacity: .55; }
+  .foot__bottom { display: flex; justify-content: space-between; gap: 24px; margin-top: 96px; }
+  @media (max-width: 760px) {
+    .foot { margin-top: 110px; padding: 64px 16px 28px; }
+    .foot__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 16px; margin-top: 64px; }
+    .foot__bottom { margin-top: 64px; }
+  }
+  /* 13.12 Саша, как в VK: текст на 30 % уже (1040 → 728), подписи под картинками — тоже, по краю текста.
+     Картинки, таблицы и карточки персон остаются 1040 */
+  section > .col > :not(.personas):not(.tbl) { max-width: 728px; margin-left: auto; margin-right: auto; }
+  figcaption { max-width: 728px; margin-left: auto; margin-right: auto; }
+  /* первая картинка — сразу под шапкой, текст «О продукте» — под ней (как в VK) */
+  figure.cover { margin-top: 64px; }
+  @media (max-width: 760px) { figure.cover { margin-top: 40px; } }
+  /* тёмная тема в кейсах (13.12): кнопка и цвета — как на главной, выбор общий с главной (localStorage «theme»).
+     Доски, обложки и анимации остаются светлыми — как в Figma */
+  .pill.theme { width: 44px; padding: 0; justify-content: center; border: 0; color: inherit; font: inherit; cursor: pointer; }
+  .theme svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .theme .moon, [data-theme="dark"] .theme .sun { display: none; }
+  [data-theme="dark"] .theme .moon { display: block; }
+  @media (max-width: 760px) { .pill.theme { width: 38px; } .theme svg { width: 20px; height: 20px; } }
+  :root[data-theme="dark"] {
+    --bg: #0E0E0E;
+    --ink: #F2F2EF;
+    --text: #CFCFCA;
+    --muted: #8A8A85;
+    --line: rgba(255, 255, 255, .12);
+    --pill: #1E1E1E;
+    color-scheme: dark;
+  }
+  [data-theme="dark"] .pill { background: rgba(30, 30, 30, .55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 0 0 1px rgba(0, 0, 0, .3); }
+  [data-theme="dark"] .pill:hover { background: rgba(52, 52, 52, .75); }
+  [data-theme="dark"] .foot { background: #171717; border-top: 1px solid rgba(255, 255, 255, .06); }
+  [data-theme="dark"] .toc a::before { background: rgba(255, 255, 255, .25); }
+  [data-theme="dark"] .toc a.on::before { background: var(--ink); }
+  [data-theme="dark"] figure img, [data-theme="dark"] figure video { background: #1C1C1C; } /* подложка, пока грузится картинка */
+  [data-theme="dark"] .persona { background: #1C1C1C; }
+  [data-theme="dark"] .note p { color: #121212; } /* выноска остаётся жёлтой, текст на ней — тёмный */
+  [data-theme="dark"] .note li { color: #2A2A28; }
+  [data-theme="dark"] code { background: rgba(255, 255, 255, .08); }
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Навигация">
+  <div>
+    <a class="pill" href="../">Александр Крапивин</a>
+    <a class="pill hide-m" href="../#cases">Кейсы</a>
+    <a class="pill hide-m" href="../#experience">Обо мне</a>
+  </div>
+  <div>
+    <button class="pill theme" type="button" aria-label="Включить тёмную тему"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 4.5V2.75M12 21.25V19.5M4.5 12H2.75M21.25 12H19.5M6.7 6.7 5.46 5.46M18.54 18.54 17.3 17.3M6.7 17.3l-1.24 1.24M18.54 5.46 17.3 6.7"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+    <a class="pill contact" href="../assets/krapivin-cv.pdf" download="Крапивин Александр — резюме.pdf">Скачать резюме</a>
+    <a class="pill contact" href="https://t.me/kaa87" target="_blank" rel="noopener">Telegram</a>
+    <a class="pill contact" href="https://www.linkedin.com/in/alexander-krapivin-8b076125b/" target="_blank" rel="noopener">LinkedIn</a>
+    <a class="pill contact" href="https://www.behance.net/alex663767fb1e" target="_blank" rel="noopener">Behance</a>
+  </div>
+</nav>
+
+<nav class="toc" aria-label="Разделы кейса">
+  <a href="#intro"><span>О продукте</span></a>
+  <a href="#goals"><span>Задачи</span></a>
+  <a href="#why"><span>Почему вообще что-то меняем</span></a>
+  <a href="#tasks"><span>Мои задачи в продукте</span></a>
+  <a href="#research"><span>Конкурентный анализ и CJM сегментов</span></a>
+  <a href="#cards"><span>Дизайн нагруженных карточек услуг</span></a>
+  <a href="#nav"><span>Навигационное меню</span></a>
+  <a href="#nav-mobile"><span>Навигационное меню на мобиле</span></a>
+</nav>
+
+<main class="wrap">
+
+  <header class="head">
+  <div class="kicker"><span>04 / 06 · Кейс</span><span>Агрегатор · Организация съёмок</span></div>
+  <h1 class="title">Редизайн агрегатора Photoindustry</h1>
+  <div class="hero">
+    <p class="tagline">Агрегатор для организации съемочного процесса под ключ. Платформа объединяет поиск специалистов (от фотографов до стилистов) и аренду локаций, оборудования и одежды.</p>
+    <dl class="meta">
+      <div><dt>Продукт</dt><dd>Photoindustry</dd></div>
+      <div><dt>Роль</dt><dd>Product Designer</dd></div>
+      <div><dt>Платформа</dt><dd>Десктоп и мобильный веб</dd></div>
+      <div><dt>Задача</dt><dd>Редизайн платформы-агрегатора</dd></div>
+    </dl>
+  </div>
+  </header>
+
+    <figure class="cover">
+      <a href="img/00 — обложка.jpg"><img src="img/00 — обложка.jpg" width="1920" height="1185" alt="Каталог фотостудий на десктопе и в мобильной версии Photoindustry"></a>
+    </figure>
+
+  <section id="intro">
+    <div class="col">
+      <h2>О продукте</h2>
+      <p>Платформа-агрегатор для организации съемочного процесса под ключ. Продукт работает как сложная двусторонняя экосистема: с одной стороны — поиск специалистов (от фотографов до арт-директоров), с другой — аренда студий, оборудования и одежды для съемок.</p>
+    </div>
+  </section>
+
+  <section id="goals">
+    <div class="col">
+      <h2>Задачи</h2>
+      <p>Сделать редизайн, который:</p>
+      <ul class="list list--dash">
+        <li>Выглядит современно и приятно для креативной аудитории;</li>
+        <li>Сохраняет привычный функционал и паттерны;</li>
+        <li>Не сильно отвлекает от контента, но при этом не “тильда”.</li>
+      </ul>
+      <div class="note">
+        <p>И попутно разрабатывая новые фичи и улучшения</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="why">
+    <div class="col">
+      <h2>Почему вообще что-то меняем</h2>
+      <ul class="list list--dash">
+        <li>Дизайн был “позаимствован” из другого сервиса;</li>
+        <li>Некоторые модули неоправданно сложные;</li>
+        <li>Куча неконсистентности на всех страницах (делали разные дизайнеры).</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="tasks">
+    <div class="col">
+      <h2>Мои задачи в продукте</h2>
+      <ul class="list list--dash">
+        <li>Частичное исследование сегментов (в зависимости от раздела);</li>
+        <li>Продуктовая декомпозиция проблем;</li>
+        <li>UI/UX-редизайн и визуальный стиль;</li>
+        <li>Подготовка макетов и компонентов для UI Kit;</li>
+        <li>Долгие разговоры с разработкой.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="research">
+    <div class="col">
+      <h2>Конкурентный анализ и CJM сегментов</h2>
+      <ul class="list list--dash">
+        <li>У стейкхолдеров уже был собран список конкурентов, некоторые неочевидны, но это самые часто озвучиваемые сервисы по опросам</li>
+        <li>Пробежался по ним, выписал интересные фичи, здесь выжимка:</li>
+      </ul>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Сервис</th><th>Основной фокус</th><th>Сильные стороны</th><th>Ограничения / Недостатки</th></tr></thead>
+          <tbody>
+          <tr><td><b>Ugoloc.ru</b></td><td>Студии для фотосъёмок</td><td>Своя CRM для создания объявлений, много интересных фичей</td><td>Только локации, нет специалистов / услуг. По опросам неудобный и устаревший, но самый полный по функционалу (!!сейчас делают редизайн)</td></tr>
+          <tr><td><b>Photoplace.pro</b></td><td>Студии для фотосъёмок</td><td>Тоже есть CRM, визуально чище</td><td>Только локации, по опросам скудный по возможностям</td></tr>
+          <tr><td><b>Loft2rent.ru</b></td><td>Аренда помещений для любых  мероприятий</td><td>Большой выбор, расширенные фильтры по локациям</td><td>Только локации</td></tr>
+          <tr><td><b>MyWed</b></td><td>Портфолио фотографов</td><td>Интересный визуально, как соц сеть, есть отзывы</td><td>Только фотографы, доп специалистов ищут по другим платформам</td></tr>
+          <tr><td><b>StudioGO</b></td><td>Студии + фотографы</td><td>Большой выбор, расширенные фильтры</td><td>Нет сопутствующих специалистов (визажисты, костюмеры и т.д.)</td></tr>
+          <tr><td><b>WeddyWood<br>WedWed<br>Gorko</b></td><td>Свадебные платформы под ключ</td><td>Удобный расширенный поиск, можно собирать команду, избранные листы</td><td>Только под свадьбы, либо визуально устаревшие, либо шаблонные. По отзывам “вот бы такое, но на любой ивент”</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Анализ сегментов (CJM)</h3>
+      <p>С организацией съемок сложно всем: и частникам, и профи. Но на специалистах эти проблемы видны гораздо отчетливее.</p>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Этап</th><th>Действие пользователя</th><th>Эмоции / Боли</th><th>Возможности для продукта</th></tr></thead>
+          <tbody>
+          <tr><td><b>1. Осознание потребности</b></td><td>Понимает, что нужна команда для съёмки и локация</td><td>🤨 Лёгкое напряжение: «Снова всё искать по кусочкам…»</td><td>Подсветить удобство «всё в одном месте». Делать перелинковку между разделами</td></tr>
+          <tr><td><b>2. Поиск специалистов и студий</b></td><td>Гуглит, спрашивает у знакомых, листает Instagram, лазает по сервисам</td><td>⚠️ Инфо-хаос: всё в разных местах, забываешь, путаешь названия, нет отзывов, цены неясны</td><td>Универсальный поиск с фильтрами по ролям, стилю, цене (есть). Сохраняемые подборки (кастомно, нужно сделать)</td></tr>
+          <tr><td><b>3. Сравнение и выбор</b></td><td>Сохраняет ссылки, делает заметки, проверяет профили</td><td>⚠️ Мучительно: не видно цен, нет отзывов, неясно, кто надёжный</td><td>Профили с рейтингом, отзывами, прайсами. Сравнение (сложно сделать сравнение списков, думаем в сторону сравнения прайсов за час)</td></tr>
+          <tr><td><b>4. Согласование команды и времени</b></td><td>Пишет всем в личку, жонглирует переписками и временем</td><td>😵 Хаос: долго, без гарантий, агенты дорогие, всё вручную</td><td>У нас специалисты боятся получить плохой отзыв. Но подумать в сторону проектной области с общим чатом, но это уход от агрегатора</td></tr>
+          <tr><td><b>5. Съёмка и оплата</b></td><td>Проводит съёмку, платит всем, делает скрины переписок</td><td>⚠️ Недоверие, страх “кидалова”, отсутствие прозрачности</td><td>Мини-контракты, подтверждение брони, безопасная оплата (на будущее)</td></tr>
+          <tr><td><b>6. Получение результата</b></td><td>Ждёт готовые фото (где, когда — непонятно)</td><td>😵 Непрозрачность, нет контроля сроков</td><td>Возможность указать дедлайн, напоминалки, обмен файлами через платформу</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">
+        <p>Вывод: Рынок не перегрет, он просто разбит на кучу неудобных сервисов. Это наш шанс создать платформу, которая объединит красивый дизайн и логику, чтобы всей команде было реально удобно работать.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="cards">
+    <div class="col">
+      <h2>Дизайн нагруженных карточек услуг</h2>
+      <p class="label">Проблема</p>
+      <ul class="list list--dash">
+        <li>Услуги специалистов и фотостудий (много фото + много услуг)</li>
+      </ul>
+      <p class="label">Решение</p>
+      <ul class="list list--dash">
+        <li>Создал 2 слайдера (фото + услуги);</li>
+        <li>Десктоп - можно листать мышкой и появляющимися стрелками при наведении;</li>
+        <li>Мобилка - все пальчиками;</li>
+        <li>Кнопки все в одном месте;</li>
+        <li>Карточки без общего фона, но с отступами по бокам (на будущее для добавления обводки или заливки вип карточек).</li>
+      </ul>
+    </div>
+    <figure>
+      <a href="img/01 — кликабельные области.jpg"><img src="img/01 — кликабельные области.jpg" width="1920" height="693" alt="Кликабельные области карточки специалиста" loading="lazy"></a>
+      <figcaption>Кликабельные области</figcaption>
+    </figure>
+    <figure>
+      <a href="img/02 — карточка специалиста, десктоп.jpg"><img src="img/02 — карточка специалиста, десктоп.jpg" width="1920" height="1158" alt="Состояния карточки специалиста на десктопе" loading="lazy"></a>
+      <figcaption>Десктоп версия карточки специалиста</figcaption>
+    </figure>
+    <figure>
+      <a href="img/03 — карточка специалиста, мобильная.jpg"><img src="img/03 — карточка специалиста, мобильная.jpg" width="1920" height="1217" alt="Карточка специалиста в мобильной версии" loading="lazy"></a>
+      <figcaption>Мобильная версия карточки специалиста</figcaption>
+    </figure>
+    <div class="col">
+      <p class="label">Проблемы</p>
+      <ul class="list list--dash">
+        <li>Очень много информации, в зависимости от типа объявления все меняется;</li>
+        <li>Бывают одиночные локации и группы локаций;</li>
+        <li>Сложность с неймингом кнопок.</li>
+      </ul>
+      <div class="note">
+        <p>Решение:</p>
+        <ul>
+          <li>Сделать слайдер локаций;</li>
+          <li>Убрать внутренний слайдинг фото локаций;</li>
+          <li>Выделить кнопки перехода для тех, у кого есть онлайн бронирование;</li>
+          <li>Убрать из названий “Бронировать”, так как это пугало пользователей.</li>
+        </ul>
+      </div>
+    </div>
+    <figure>
+      <a href="img/04 — карточки локаций.jpg"><img src="img/04 — карточки локаций.jpg" width="1920" height="1080" alt="Карточки ивент-локаций со слайдером на десктопе и в мобильной версии" loading="lazy"></a>
+    </figure>
+  </section>
+
+  <section id="nav">
+    <div class="col">
+      <h2>Навигационное меню</h2>
+      <p>Прежняя структура меню была перегружена и сложна для восприятия. Большое количество пунктов, выведенных единым списком без логической группировки, рассеивало внимание пользователя. Это не только ухудшало эстетическое восприятие, но и критически снижало скорость поиска нужных товаров, создавая барьер на пути к покупке.</p>
+      <div class="note">
+        <p>Решение:</p>
+        <ul>
+          <li>Сделать слайдер локаций;</li>
+          <li>Убрать внутренний слайдинг фото локаций;</li>
+          <li>Выделить кнопки перехода для тех, у кого есть онлайн бронирование;</li>
+          <li>Убрать из названий “Бронировать”, так как это пугало пользователей.</li>
+        </ul>
+      </div>
+    </div>
+    <figure>
+      <a href="img/05 — меню, бенчмаркинг.jpg"><img src="img/05 — меню, бенчмаркинг.jpg" width="1920" height="1247" alt="Бенчмаркинг навигационного меню конкурентов" loading="lazy"></a>
+      <figcaption>Бенчмаркинг</figcaption>
+    </figure>
+    <figure>
+      <a href="img/06 — варианты хедеров.jpg"><img src="img/06 — варианты хедеров.jpg" width="1920" height="1080" alt="Варианты хедера" loading="lazy"></a>
+      <figcaption>Варианты хедеров</figcaption>
+    </figure>
+    <figure>
+      <a href="img/07 — хедер, чистовой вариант.jpg"><img src="img/07 — хедер, чистовой вариант.jpg" width="1920" height="965" alt="Чистовой вариант хедера на главной" loading="lazy"></a>
+      <figcaption>Чистовой вариант</figcaption>
+    </figure>
+  </section>
+
+  <section id="nav-mobile">
+    <div class="col">
+      <h2>Навигационное меню на мобиле</h2>
+      <ul class="list list--dash">
+        <li><b>Тренд:</b> Проанализировав конкурентов, я отметил популярность нижнего меню по аналогии с приложениями.</li>
+        <li><b>Ограничение:</b> У нас Mobile Web, а не нативное приложение, что накладывает ограничения на использование нижней зоны экрана.</li>
+        <li><b>Исследование:</b> Я провел экспресс-опрос, который подтвердил, что наличие нижней панели для аудитории не критично.</li>
+        <li><b>Решение:</b> Остановился на классическом верхнем меню, сфокусировавшись на его удобной структуре, а не на смене паттерна.</li>
+      </ul>
+      <div class="note">
+        <p>Решение:</p>
+        <ul>
+          <li><b>Акцент на поиске:</b> Выделил поиск в отдельный блок вне меню, учитывая высокую частоту использования этого сценария.</li>
+          <li><b>Структура меню:</b> Объединил навигацию в единую точку входа («бургер»). Вместо выпадающего списка спроектировал полноэкранное меню с удобной иерархией категорий и разделом быстрых переходов.</li>
+        </ul>
+      </div>
+    </div>
+    <figure>
+      <a href="img/08 — мобильное меню, бенчмаркинг.jpg"><img src="img/08 — мобильное меню, бенчмаркинг.jpg" width="1920" height="1010" alt="Бенчмаркинг мобильного меню" loading="lazy"></a>
+      <figcaption>Бенчмаркинг</figcaption>
+    </figure>
+    <figure>
+      <a href="img/09 — мобильное меню, чистовой вариант.jpg"><img src="img/09 — мобильное меню, чистовой вариант.jpg" width="1920" height="1019" alt="Чистовой вариант полноэкранного мобильного меню" loading="lazy"></a>
+      <figcaption>Чистовой вариант</figcaption>
+    </figure>
+  </section>
+
+  <footer class="next">
+    <div class="col">
+      <small>Следующий кейс</small>
+      <a class="big" href="../iyno/">IYNO</a>
+      <p>Развитие SaaS-решения для управления стройкой полного цикла.</p>
+      <a class="all" href="../#cases">← Все кейсы</a>
+    </div>
+  </footer>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__in">
+    <span class="foot__label">Связаться</span><br>
+    <a class="foot__big" href="https://t.me/kaa87" target="_blank" rel="noopener">Telegram</a>
+    <div class="foot__cols">
+      <div>
+        <span class="foot__h">Сайт</span>
+        <a href="../">Главная</a>
+        <a href="../#cases">Кейсы</a>
+        <a href="../#experience">Обо мне</a>
+      </div>
+      <div>
+        <span class="foot__h">Кейсы</span>
+        <a href="../vk/">Сервисы VK</a>
+        <a href="../remarks/">Замечания</a>
+        <a href="../multisearch/">Мульти-поиск</a>
+        <a href="../photoindustry/">Photoindustry</a>
+        <a href="../iyno/">IYNO</a>
+        <a href="../gup/">Global Unit Pay</a>
+      </div>
+      <div>
+        <span class="foot__h">Контакты</span>
+        <a href="https://t.me/kaa87" target="_blank" rel="noopener">Telegram</a>
+        <a href="https://www.linkedin.com/in/alexander-krapivin-8b076125b/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://www.behance.net/alex663767fb1e" target="_blank" rel="noopener">Behance</a>
+      </div>
+      <div>
+        <span class="foot__h">Резюме</span>
+        <a href="../assets/krapivin-cv.pdf" download="Крапивин Александр — резюме.pdf">Скачать PDF</a>
+        <a href="https://hh.ru/resume/20ac03e5ff09971fc40039ed1f787859566f76" target="_blank" rel="noopener">Резюме на hh.ru</a>
+      </div>
+    </div>
+    <div class="foot__bottom"><span>© 2026 Александр Крапивин</span><a href="#">Наверх ↑</a></div>
+  </div>
+</footer>
+
+<div class="lb" role="dialog" aria-modal="true" aria-label="Просмотр картинки">
+  <span class="lb-count"></span>
+  <button class="lb-btn lb-close" type="button" aria-label="Закрыть">✕</button>
+  <button class="lb-btn lb-prev" type="button" aria-label="Предыдущая">←</button>
+  <button class="lb-btn lb-next" type="button" aria-label="Следующая">→</button>
+  <div class="lb-stage"><img alt=""></div>
+  <p class="lb-cap"></p>
+</div>
+
+<script>
+(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+  const set = i => links.forEach((a, j) => a.classList.toggle('on', j === i));
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) set(secs.indexOf(e.target));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  secs.forEach(s => s && io.observe(s));
+  set(0);
+  // оглавление появляется, когда шапка кейса ушла с экрана
+  const toc = document.querySelector('.toc');
+  new IntersectionObserver(([e]) => toc.classList.toggle('show', !e.isIntersecting))
+    .observe(document.querySelector('.hero'));
+  // и прячется над тёмным подвалом
+  new IntersectionObserver(([e]) => toc.classList.toggle('off', e.isIntersecting))
+    .observe(document.querySelector('.foot'));
+})();
+// картинки открываются поверх страницы: Esc / клик по фону — закрыть, ← → — листать, клик по картинке — реальный размер
+(() => {
+  const links = [...document.querySelectorAll('figure > a')];
+  const lb = document.querySelector('.lb');
+  const img = lb.querySelector('img');
+  const cap = lb.querySelector('.lb-cap');
+  const cnt = lb.querySelector('.lb-count');
+  const stage = lb.querySelector('.lb-stage');
+  let cur = -1, back = null;
+  const show = i => {
+    cur = (i + links.length) % links.length;
+    const a = links[cur], f = a.closest('figure');
+    lb.classList.remove('zoom');
+    img.src = a.getAttribute('href');
+    img.alt = a.querySelector('img').alt;
+    cap.textContent = f.querySelector('figcaption') ? f.querySelector('figcaption').textContent : '';
+    cnt.textContent = (cur + 1) + ' / ' + links.length;
+  };
+  const open = i => {
+    back = document.activeElement;
+    show(i);
+    lb.classList.add('on');
+    document.body.classList.add('lb-open');
+    lb.querySelector('.lb-close').focus();
+  };
+  const close = () => {
+    lb.classList.remove('on', 'zoom');
+    document.body.classList.remove('lb-open');
+    cur = -1;
+    if (back) back.focus();
+  };
+  links.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); open(i); }));
+  lb.querySelector('.lb-close').addEventListener('click', close);
+  lb.querySelector('.lb-prev').addEventListener('click', () => show(cur - 1));
+  lb.querySelector('.lb-next').addEventListener('click', () => show(cur + 1));
+  lb.addEventListener('click', e => { if (e.target === lb || e.target === cap) close(); });
+  img.addEventListener('click', e => {
+    // увеличиваем до реального размера и прокручиваем к месту клика
+    const r = img.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+    lb.classList.toggle('zoom');
+    if (lb.classList.contains('zoom')) {
+      stage.scrollLeft = fx * img.offsetWidth - stage.clientWidth / 2;
+      stage.scrollTop = fy * img.offsetHeight - stage.clientHeight / 2;
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (cur < 0) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') show(cur - 1);
+    else if (e.key === 'ArrowRight') show(cur + 1);
+  });
+})();
+</script>
+<script>
+  // тёмная тема: кнопка в шапке, выбор помнится и общий с главной
+  (() => {
+    const root = document.documentElement, btn = document.querySelector('.theme');
+    const apply = (dark) => {
+      if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+      btn.setAttribute('aria-label', dark ? 'Включить светлую тему' : 'Включить тёмную тему');
+    };
+    apply(root.dataset.theme === 'dark');
+    btn.addEventListener('click', () => {
+      const dark = root.dataset.theme !== 'dark';
+      apply(dark);
+      try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+    });
+  })();
+</script>
+</body>
+</html>

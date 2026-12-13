@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Замечания — кейс</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<script>try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+<style>
+  :root {
+    --bg: #FFFFFF; /* было #F2F2EF — белый, как во всех кейсах (Саша, 10.12) */
+    --ink: #121212;
+    --text: #2A2A28;
+    --muted: #6E6E6A;
+    --line: rgba(0, 0, 0, .1);
+    --pill: #E5E5E1;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  body {
+    margin: 0; color: var(--ink); background-color: var(--bg);
+    font: 400 16px/1.5 "Onest", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 60px; }
+
+  /* Навигация */
+  .nav { position: fixed; inset: 16px 32px auto; display: flex; justify-content: space-between; gap: 8px; z-index: 10; pointer-events: none; }
+  .nav > div { display: flex; gap: 8px; pointer-events: auto; }
+  /* капсулы шапки — прозрачное стекло: полупрозрачный белый + размытие того, что под ними; скругление ~ четверть высоты (по скриншоту Саши) */
+  .pill { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 10px; background: rgba(255, 255, 255, .42); -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), 0 0 0 1px rgba(0, 0, 0, .06); font-size: 16px; font-weight: 500; transition: background .2s; }
+  .pill:hover { background: rgba(255, 255, 255, .72); }
+  @media (max-width: 1220px) { .contact { display: none; } }
+
+  /* Шапка кейса */
+  .head { width: min(1040px, 100%); margin: 0 auto; }
+  .kicker { display: flex; justify-content: space-between; margin-top: 190px; font-size: 13px; letter-spacing: .03em; text-transform: uppercase; }
+  /* заголовок фразой в две строки, под ним подзаголовок, линия и факты в один ряд (по примеру Саши, 11.12) */
+  .title { margin: 28px 0 0 -.04em; max-width: 1000px; font-size: clamp(40px, 6vw, 84px); line-height: .98; font-weight: 500; letter-spacing: -.045em; }
+  .hero { margin-top: 40px; }
+  .tagline { margin: 0; max-width: 720px; font-size: 21px; line-height: 1.45; color: var(--ink); }
+  .meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 48px 0 0; padding-top: 28px; border-top: 1px solid var(--line); }
+  .meta dt { font-size: 14px; line-height: 1.3; color: var(--muted); }
+  .meta dd { margin: 6px 0 0; font-size: 16px; line-height: 1.35; }
+
+  /* Текст и картинки */
+  .col { width: min(1040px, 100%); margin: 0 auto; }
+  section { padding-top: 72px; scroll-margin-top: 40px; } /* 13.12 Саша: отступы между разделами меньше — сначала на 40 %, потом ещё на 20 % (было 150, на телефоне 96) */
+  h2 { margin: 0 0 28px; font-size: 38px; line-height: 1.06; font-weight: 500; letter-spacing: -.025em; }
+  p { margin: 0 0 20px; font-size: 20px; line-height: 1.6; color: var(--text); }
+  figure { width: min(1040px, 100%); margin: 56px auto 0; }
+  figure + figure { margin-top: 40px; }
+  /* экран с обложки сразу под шапкой (Саша, 11.12) */
+  figure.cover { margin-top: 64px; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 14px; background: #E2E2DE; }
+  figure a { display: block; cursor: zoom-in; }
+  figure video { display: block; width: 100%; height: auto; border-radius: 14px; background: #E2E2DE; }
+  figure canvas { display: block; width: 100%; height: auto; border-radius: 14px; background: #E2E2E2; } /* анимация сценария в туре */
+  figcaption a { display: inline; cursor: pointer; color: var(--ink); border-bottom: 1px solid var(--line); white-space: nowrap; }
+  figcaption a:hover { border-bottom-color: var(--ink); }
+  figcaption { margin-top: 12px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+
+  /* Строки с выводами и цифрами */
+  .rows { margin: 36px 0 0; border-top: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; padding: 20px 0 22px; border-bottom: 1px solid var(--line); }
+  .row b { font-size: 30px; line-height: 1.1; font-weight: 400; letter-spacing: -.02em; white-space: nowrap; }
+  .rows--words .row b { font-size: 21px; line-height: 1.25; white-space: normal; }
+  .row span { padding-top: 6px; font-size: 17px; line-height: 1.5; color: var(--muted); }
+  .list { margin: 8px 0 18px; padding: 0; list-style: none; counter-reset: n; }
+  .list li { position: relative; padding: 16px 0 16px 40px; border-top: 1px solid var(--line); font-size: 20px; line-height: 1.55; color: var(--text); counter-increment: n; }
+  .list li:last-child { border-bottom: 1px solid var(--line); }
+  .list li::before { content: "0" counter(n); position: absolute; left: 0; top: 22px; font: 400 12px/1 var(--mono); color: var(--muted); }
+  .list b { font-weight: 500; color: var(--ink); }
+
+  /* Оглавление слева */
+  .toc { position: fixed; left: 32px; top: 50%; transform: translateY(-50%); z-index: 5; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+  .toc.show { opacity: 1; visibility: visible; }
+  .toc.show.off { opacity: 0; visibility: hidden; }
+  .toc a { position: relative; display: block; width: 44px; height: 19px; }
+  .toc a::before { content: ""; position: absolute; left: 0; top: 9px; width: 16px; height: 1px; background: rgba(0, 0, 0, .25); transition: width .25s, background .25s; }
+  .toc a.on::before { width: 28px; background: var(--ink); }
+  .toc a span { position: absolute; left: 44px; top: -1px; padding: 2px 8px; border-radius: 6px; background: var(--bg); font-size: 13px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .toc a:hover span { opacity: 1; }
+
+  /* Следующий кейс */
+  .next { margin-top: 82px; /* было 170 */ padding: 48px 0 80px; border-top: 1px solid var(--line); }
+  .next small { display: block; font: 400 12px/1 var(--mono); text-transform: uppercase; color: var(--muted); }
+  .next a.big { display: inline-block; margin-top: 18px; font-size: clamp(40px, 6vw, 84px); line-height: .95; font-weight: 500; letter-spacing: -.045em; text-transform: uppercase; }
+  .next a.big:hover { color: var(--muted); }
+  .next p { margin-top: 14px; max-width: 520px; }
+  .next .all { display: inline-block; margin-top: 28px; font-size: 15px; border-bottom: 1px solid var(--line); }
+
+  /* Просмотр картинок поверх страницы — как в IYNO и Photoindustry (11.12) */
+  body.lb-open { overflow: hidden; }
+  .lb { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 64px 88px 28px; background: #111214; opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
+  .lb.on { opacity: 1; visibility: visible; }
+  .lb-stage { display: block; max-width: 100%; max-height: calc(100vh - 140px); overflow: hidden; border-radius: 10px; }
+  .lb-stage img { display: block; margin: 0 auto; max-width: 100%; max-height: calc(100vh - 140px); width: auto; height: auto; cursor: zoom-in; }
+  .lb.zoom .lb-stage { overflow: auto; overscroll-behavior: contain; }
+  .lb.zoom .lb-stage img { flex: none; max-width: none; max-height: none; cursor: zoom-out; }
+  .lb-cap { max-width: 860px; margin: 16px 0 0; font-size: 14px; line-height: 1.45; text-align: center; color: rgba(255, 255, 255, .72); }
+  .lb-btn { position: absolute; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: rgba(255, 255, 255, .12); color: #fff; font: 400 22px/1 "Onest", sans-serif; cursor: pointer; transition: background .2s; }
+  .lb-btn:hover { background: rgba(255, 255, 255, .22); }
+  .lb-close { top: 16px; right: 24px; }
+  .lb-prev { left: 24px; top: 50%; margin-top: -22px; }
+  .lb-next { right: 24px; top: 50%; margin-top: -22px; }
+  .lb-count { position: absolute; top: 28px; left: 50%; transform: translateX(-50%); font: 400 12px/1 var(--mono); color: rgba(255, 255, 255, .6); }
+
+  @media (max-width: 1100px) { .toc { display: none; } }
+  @media (max-width: 760px) {
+    .wrap { padding: 0 16px; }
+    .nav { inset: 12px 16px auto; }
+    .pill { height: 38px; padding: 0 14px; border-radius: 9px; font-size: 14px; }
+    .hide-m { display: none; }
+    .kicker { margin-top: 120px; font-size: 12px; }
+    .hero { margin-top: 28px; }
+    .tagline { font-size: 18px; }
+    .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; margin-top: 36px; padding-top: 24px; }
+    section { padding-top: 46px; }
+    h2 { font-size: 30px; }
+    p, .list li { font-size: 16.5px; }
+    .list li { padding-left: 36px; }
+    .list li::before { top: 18px; }
+    .row span { font-size: 14px; }
+    figure { margin-top: 36px; }
+    figure.cover { margin-top: 40px; }
+    figure img, figure video, figure canvas { border-radius: 10px; }
+    .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .row b { font-size: 26px; }
+    .next { margin-top: 53px; } /* было 110 */
+    .lb { padding: 64px 12px 20px; }
+    .lb-prev, .lb-next { top: auto; bottom: 16px; margin: 0; }
+  }
+  /* Подвал сайта (12.12): один на всех страницах — контакты, кейсы, резюме */
+  .foot { margin-top: 160px; padding: 96px 60px 36px; background: var(--ink); color: #fff; }
+  .foot__in { max-width: 1320px; margin: 0 auto; }
+  .foot__label, .foot__h, .foot__bottom { font: 400 12px/1.2 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: rgba(255, 255, 255, .5); }
+  .foot__big { display: inline-block; margin-top: 20px; font-size: clamp(48px, 8vw, 120px); line-height: .92; font-weight: 500; letter-spacing: -.05em; text-transform: uppercase; transition: opacity .2s; }
+  .foot__cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 96px; padding-top: 32px; border-top: 1px solid rgba(255, 255, 255, .14); }
+  .foot__h { display: block; margin-bottom: 18px; }
+  .foot__cols a { display: table; margin-bottom: 10px; font-size: 17px; line-height: 1.35; transition: opacity .2s; }
+  .foot a:hover { opacity: .55; }
+  .foot__bottom { display: flex; justify-content: space-between; gap: 24px; margin-top: 96px; }
+  @media (max-width: 760px) {
+    .foot { margin-top: 110px; padding: 64px 16px 28px; }
+    .foot__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 16px; margin-top: 64px; }
+    .foot__bottom { margin-top: 64px; }
+  }
+  /* 13.12 Саша, как в VK: текст на 30 % уже (1040 → 728), подписи под картинками — тоже, по краю текста.
+     Картинки, таблицы и карточки персон остаются 1040 */
+  section > .col > :not(.personas):not(.tbl) { max-width: 728px; margin-left: auto; margin-right: auto; }
+  figcaption { max-width: 728px; margin-left: auto; margin-right: auto; }
+  /* тёмная тема в кейсах (13.12): кнопка и цвета — как на главной, выбор общий с главной (localStorage «theme»).
+     Доски, обложки и анимации остаются светлыми — как в Figma */
+  .pill.theme { width: 44px; padding: 0; justify-content: center; border: 0; color: inherit; font: inherit; cursor: pointer; }
+  .theme svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .theme .moon, [data-theme="dark"] .theme .sun { display: none; }
+  [data-theme="dark"] .theme .moon { display: block; }
+  @media (max-width: 760px) { .pill.theme { width: 38px; } .theme svg { width: 20px; height: 20px; } }
+  :root[data-theme="dark"] {
+    --bg: #0E0E0E;
+    --ink: #F2F2EF;
+    --text: #CFCFCA;
+    --muted: #8A8A85;
+    --line: rgba(255, 255, 255, .12);
+    --pill: #1E1E1E;
+    color-scheme: dark;
+  }
+  [data-theme="dark"] .pill { background: rgba(30, 30, 30, .55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 0 0 1px rgba(0, 0, 0, .3); }
+  [data-theme="dark"] .pill:hover { background: rgba(52, 52, 52, .75); }
+  [data-theme="dark"] .foot { background: #171717; border-top: 1px solid rgba(255, 255, 255, .06); }
+  [data-theme="dark"] .toc a::before { background: rgba(255, 255, 255, .25); }
+  [data-theme="dark"] .toc a.on::before { background: var(--ink); }
+  [data-theme="dark"] figure img, [data-theme="dark"] figure video { background: #1C1C1C; } /* подложка, пока грузится картинка */
+  [data-theme="dark"] .persona { background: #1C1C1C; }
+  [data-theme="dark"] .note p { color: #121212; } /* выноска остаётся жёлтой, текст на ней — тёмный */
+  [data-theme="dark"] .note li { color: #2A2A28; }
+  [data-theme="dark"] code { background: rgba(255, 255, 255, .08); }
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Навигация">
+  <div>
+    <a class="pill" href="../">Александр Крапивин</a>
+    <a class="pill hide-m" href="../#cases">Кейсы</a>
+    <a class="pill hide-m" href="../#experience">Обо мне</a>
+  </div>
+  <div>
+    <button class="pill theme" type="button" aria-label="Включить тёмную тему"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 4.5V2.75M12 21.25V19.5M4.5 12H2.75M21.25 12H19.5M6.7 6.7 5.46 5.46M18.54 18.54 17.3 17.3M6.7 17.3l-1.24 1.24M18.54 5.46 17.3 6.7"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+    <a class="pill contact" href="../assets/krapivin-cv.pdf" download="Крапивин Александр — резюме.pdf">Скачать резюме</a>
+    <a class="pill contact" href="https://t.me/kaa87" target="_blank" rel="noopener">Telegram</a>
+    <a class="pill contact" href="https://www.linkedin.com/in/alexander-krapivin-8b076125b/" target="_blank" rel="noopener">LinkedIn</a>
+    <a class="pill contact" href="https://www.behance.net/alex663767fb1e" target="_blank" rel="noopener">Behance</a>
+  </div>
+</nav>
+
+<nav class="toc" aria-label="Разделы кейса">
+  <a href="#intro"><span>Замечание живёт там, где дефект</span></a>
+  <a href="#research"><span>Что рассказали инженеры</span></a>
+  <a href="#entries"><span>Два входа в одно замечание</span></a>
+  <a href="#registry"><span>Реестр, который не нужно изучать</span></a>
+  <a href="#iterations"><span>Три итерации</span></a>
+  <a href="#results"><span>Что изменилось</span></a>
+  <a href="#principle"><span>Новое — только там, где у всех пусто</span></a>
+</nav>
+
+<main class="wrap">
+
+  <header class="head">
+  <div class="kicker"><span>02 / 06 · Кейс</span><span>Стройка · B2B</span></div>
+  <h1 class="title">Проектирование модуля «Замечания»</h1>
+  <div class="hero">
+    <p class="tagline">Замечание крепится к месту в 3D-туре, а отчёт по нормативу собирается сам.</p>
+    <dl class="meta">
+      <div><dt>Компания</dt><dd>Синапс</dd></div>
+      <div><dt>Годы</dt><dd>2024–2026</dd></div>
+      <div><dt>Роль</dt><dd>Product Designer</dd></div>
+      <div><dt>Отрасль</dt><dd>Стройка, BIM</dd></div>
+    </dl>
+  </div>
+  </header>
+
+  <figure class="cover">
+    <img src="img/00-cover.jpg" width="1600" height="988" alt="Модуль «Замечания»: 3D-тур этажа с маркерами на трещинах и карточка замечания №185">
+  </figure>
+
+  <section id="intro">
+    <div class="col">
+      <h2>Замечание живёт там, где дефект</h2>
+      <p>Синапс — B2B-платформа строительного контроля: за стройкой следят через цифровой двойник объекта, 3D-тур из сканирования и BIM-модели. Инженер технадзора находит на обходе дефекты — трещину, неровную стяжку, протечку — и каждый оформляет замечанием по своду правил, с исполнителем и сроком. До модуля замечания жили в таблицах, мессенджерах и на листках.</p>
+      <p>Я спроектировал модуль от исследования до финальных макетов. Главная мысль: замечание стоит в той точке тура, где дефект, а документ собирается вокруг неё.</p>
+    </div>
+  </section>
+
+  <section id="research">
+    <div class="col">
+      <h2>Что рассказали инженеры</h2>
+      <p>На объекте перчатки, шум и пыль — вносить данные «в поле» почти невозможно.</p>
+      <div class="rows rows--words">
+        <div class="row"><b>Днём → вечером</b><span>Фото делают на обходе, а карточку заполняют вечером. Детали теряются, появляются ошибки.</span></div>
+        <div class="row"><b>Фото</b><span>Единственный источник, которому доверяют. Текстовые описания часто неточные.</span></div>
+        <div class="row"><b>«Где-то здесь»</b><span>Место дефекта фиксируют приблизительно. Отсюда споры с подрядчиками и повторные выезды.</span></div>
+        <div class="row"><b>Десятки в день</b><span>Столько замечаний может появиться на объекте. Без фильтров в них не найти нужное.</span></div>
+      </div>
+    </div>
+    <figure>
+      <a href="img/03.jpg" target="_blank"><img src="img/03.jpg" width="2080" height="2195" alt="Выводы глубинных интервью" loading="lazy"></a>
+      <figcaption>Выводы глубинных интервью с инженерами технадзора.</figcaption>
+    </figure>
+  </section>
+
+  <section id="entries">
+    <div class="col">
+      <h2>Два входа в одно замечание</h2>
+      <p>Я разобрал пять платформ, которыми уже пользуются инженеры: BIM360, Signal, Sodis, Sarex и Техзор. Создать замечание прямо в 3D почти нигде нельзя, пины статичные, а путь всегда один — либо из плана, либо из реестра. Поэтому у нас два равноправных входа: реестр и 3D-тур. Логику переходов согласовали со стейкхолдерами на low-fi прототипах, ещё до финального визуала.</p>
+    </div>
+    <figure>
+      <a href="img/02.jpg" target="_blank"><img src="img/02.jpg" width="2080" height="1306" alt="Сравнение конкурентов" loading="lazy"></a>
+      <figcaption>Пять платформ: перегруженные интерфейсы, жёсткая логика и слабая работа с 3D.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/04.jpg" target="_blank"><img src="img/04.jpg" width="2080" height="2398" alt="Low-fi прототипы" loading="lazy"></a>
+      <figcaption>Low-fi прототипы обеих точек входа и переходов между ними.</figcaption>
+    </figure>
+  </section>
+
+  <section id="registry">
+    <div class="col">
+      <h2>Реестр, который не нужно изучать</h2>
+      <p>Обычная таблица документов: поиск, фильтр и сортировка в каждой колонке, статусы от черновика до закрытого, настройка колонок. Замечание можно создать прямо отсюда, без маркера в туре.</p>
+    </div>
+    <figure>
+      <a href="img/05.jpg" target="_blank"><img src="img/05.jpg" width="2080" height="1187" alt="Реестр замечаний" loading="lazy"></a>
+      <figcaption>Статусы замечания: черновик, открыто, на проверке, устранено, закрыто.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/06.jpg" target="_blank"><img src="img/06.jpg" width="2080" height="2345" alt="Создание замечания из реестра и настройка таблицы" loading="lazy"></a>
+      <figcaption>Создание замечания из реестра и настройка колонок.</figcaption>
+    </figure>
+  </section>
+
+  <section id="iterations">
+    <div class="col">
+      <h2>Три итерации</h2>
+      <p>В первой версии инженер ставил маркер в туре, и форма открывалась сама. Ревью с командой внедрения и тесты кликабельного прототипа добавили пять изменений:</p>
+      <ol class="list">
+        <li><b>Мультикнопка вместо кнопок в плеере.</b> Скоро в туре появятся «Задачи» и «Документы», и точка входа должна масштабироваться.</li>
+        <li><b>Черновик.</b> Инженер «скидывает» фактуру и идёт дальше, поля можно заполнить позже.</li>
+        <li><b>Области, а не только точки.</b> Трещину или протечку точкой не обвести: добавились круг, прямоугольник и многоугольник.</li>
+        <li><b>«Скрыть».</b> На крупных объектах маркеры заслоняют модель, и вся разметка убирается одним нажатием.</li>
+        <li><b>Несколько маркеров на одно замечание.</b> Длинную трещину отмечают в нескольких местах и переходят между ними прямо в плеере.</li>
+      </ol>
+    </div>
+    <figure>
+      <a href="img/07.jpg" target="_blank"><img src="img/07.jpg" width="2080" height="1391" alt="Первая итерация создания замечания в туре" loading="lazy"></a>
+      <figcaption>Первая итерация: «Добавить замечание» → маркер в туре → форма → готово.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/08.jpg" target="_blank"><img src="img/08.jpg" width="2080" height="1388" alt="Выбор типа маркера" loading="lazy"></a>
+      <figcaption>Тип маркера: точка, круг, прямоугольник или многоугольник.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/09.jpg" target="_blank"><img src="img/09.jpg" width="2080" height="1429" alt="Сохранение черновика" loading="lazy"></a>
+      <figcaption>Если закрыть форму, не заполнив её, замечание можно сохранить черновиком.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/10.jpg" target="_blank"><img src="img/10.jpg" width="2080" height="1391" alt="Мультикнопка «Замечание»" loading="lazy"></a>
+      <figcaption>Мультикнопка «Замечание»: «Добавить» создаёт замечание, «Скрыть» убирает всю разметку с тура.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/11.jpg" target="_blank"><img src="img/11.jpg" width="2080" height="1429" alt="Несколько маркеров у одного замечания" loading="lazy"></a>
+      <figcaption>Второй маркер на той же трещине. К любому маркеру можно перейти в туре или удалить его.</figcaption>
+    </figure>
+    <figure class="flow">
+      <canvas width="2080" height="1262" role="img" aria-label="Создание замечания в туре: от маркера на трещине до готового замечания"></canvas>
+      <figcaption>Создание замечания в туре: маркер на трещине → форма → второй маркер → замечание создано. <a href="prototype.html">Пройти самому →</a></figcaption>
+    </figure>
+    <figure>
+      <a href="img/12.jpg" target="_blank"><img src="img/12.jpg" width="2080" height="2648" alt="Описание полей, фильтров и валидаций" loading="lazy"></a>
+      <figcaption>Для разработки: подсказки, варианты фильтров, селекты и правила валидации каждого поля.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/13.jpg" target="_blank"><img src="img/13.jpg" width="2080" height="1766" alt="Сценарии создания из реестра" loading="lazy"></a>
+      <figcaption>Все сценарии создания из реестра — от пустой формы до черновика.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/14.jpg" target="_blank"><img src="img/14.jpg" width="2080" height="1704" alt="Сценарии создания из тура" loading="lazy"></a>
+      <figcaption>Все сценарии создания из тура — для каждого типа маркера.</figcaption>
+    </figure>
+  </section>
+
+  <section id="results">
+    <div class="col">
+      <h2>Что изменилось</h2>
+      <div class="rows">
+        <div class="row"><b>4 → ~1 мин</b><span>на создание одного замечания на объекте. Фиксация ускорилась на 50–70%.</span></div>
+        <div class="row"><b>−30–40%</b><span>споров с подрядчиками: место дефекта видно на модели, спорить не о чем.</span></div>
+        <div class="row"><b>99%</b><span>точность локализации: замечание стоит ровно в точке клика.</span></div>
+        <div class="row"><b>0</b><span>потерянных замечаний: каждое — документ в общей базе со своим циклом закрытия.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="principle">
+    <div class="col">
+      <h2>Новое — только там, где у всех пусто</h2>
+      <p>Реестр сделан на привычных паттернах: инженеры и так годами привыкали к чужим интерфейсам. Всё новое ушло в 3D-тур — туда, где у конкурентов дыра.</p>
+    </div>
+  </section>
+
+  <footer class="next">
+    <div class="col">
+      <small>Следующий кейс</small>
+      <a class="big" href="../multisearch/">Мульти-поиск</a>
+      <p>Переработка ключевого сценария подбора деталей.</p>
+      <a class="all" href="../#cases">← Все кейсы</a>
+    </div>
+  </footer>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__in">
+    <span class="foot__label">Связаться</span><br>
+    <a class="foot__big" href="https://t.me/kaa87" target="_blank" rel="noopener">Telegram</a>
+    <div class="foot__cols">
+      <div>
+        <span class="foot__h">Сайт</span>
+        <a href="../">Главная</a>
+        <a href="../#cases">Кейсы</a>
+        <a href="../#experience">Обо мне</a>
+      </div>
+      <div>
+        <span class="foot__h">Кейсы</span>
+        <a href="../vk/">Сервисы VK</a>
+        <a href="../remarks/">Замечания</a>
+        <a href="../multisearch/">Мульти-поиск</a>
+        <a href="../photoindustry/">Photoindustry</a>
+        <a href="../iyno/">IYNO</a>
+        <a href="../gup/">Global Unit Pay</a>
+      </div>
+      <div>
+        <span class="foot__h">Контакты</span>
+        <a href="https://t.me/kaa87" target="_blank" rel="noopener">Telegram</a>
+        <a href="https://www.linkedin.com/in/alexander-krapivin-8b076125b/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://www.behance.net/alex663767fb1e" target="_blank" rel="noopener">Behance</a>
+      </div>
+      <div>
+        <span class="foot__h">Резюме</span>
+        <a href="../assets/krapivin-cv.pdf" download="Крапивин Александр — резюме.pdf">Скачать PDF</a>
+        <a href="https://hh.ru/resume/20ac03e5ff09971fc40039ed1f787859566f76" target="_blank" rel="noopener">Резюме на hh.ru</a>
+      </div>
+    </div>
+    <div class="foot__bottom"><span>© 2026 Александр Крапивин</span><a href="#">Наверх ↑</a></div>
+  </div>
+</footer>
+
+<div class="lb" role="dialog" aria-modal="true" aria-label="Просмотр картинки">
+  <span class="lb-count"></span>
+  <button class="lb-btn lb-close" type="button" aria-label="Закрыть">✕</button>
+  <button class="lb-btn lb-prev" type="button" aria-label="Предыдущая">←</button>
+  <button class="lb-btn lb-next" type="button" aria-label="Следующая">→</button>
+  <div class="lb-stage"><img alt=""></div>
+  <p class="lb-cap"></p>
+</div>
+
+<script>
+(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+  const set = i => links.forEach((a, j) => a.classList.toggle('on', j === i));
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) set(secs.indexOf(e.target));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  secs.forEach(s => s && io.observe(s));
+  set(0);
+  // оглавление появляется, когда шапка кейса ушла с экрана
+  const toc = document.querySelector('.toc');
+  new IntersectionObserver(([e]) => toc.classList.toggle('show', !e.isIntersecting))
+    .observe(document.querySelector('.hero'));
+  // и прячется над тёмным подвалом
+  new IntersectionObserver(([e]) => toc.classList.toggle('off', e.isIntersecting))
+    .observe(document.querySelector('.foot'));
+})();
+// Анимация сценария в туре. Рисуется в браузере из кадров прототипа (img/proto/t1–t8), без сжатия — чётко на ретине.
+// Чтобы при кликах ничего не мерцало и не скакало (12.12):
+// — кадры совмещены: t8 был снят со сдвигом 2,5 × 4,5 px и размыт — пересобран по сетке t7 (вне формы — пиксели t7);
+// — булавки — вырезки из тех же скриншотов (pin1/pin2.png): в конце падения совпадают с кадром пиксель в пиксель;
+// — подсказка «Добавить маркер» и панель маркера — заплатки из соседних кадров (patch-tip/patch-bar.png),
+//   полупрозрачный кадр сперва собирается целиком в отдельном слое — ничего не просвечивает;
+// — в форме блок «Файлы» съезжает вниз под новую «Точку №1», а не двоится при наплыве;
+// — курсор один (стрелка), клик — лёгкое нажатие, без вспышки.
+(() => {
+  const cv = document.querySelector('.flow canvas');
+  if (!cv) return;
+  const W = 2080, SRC_W = 1920, SRC_H = 1080, SIDE = Math.round(W * 0.05);
+  const CW = W - 2 * SIDE, K = CW / SRC_W, FH = SRC_H * K, H = 2 * Math.round((SIDE * 2 + FH) / 2), Y0 = (H - FH) / 2;
+  const GRAY = '#E2E2E2', RAD = 12;
+  const X = x => SIDE + x * K, Y = y => Y0 + y * K, P = ([x, y]) => [X(x), Y(y)];
+  const PINS = { p1: ['pin1', 392, 528], p2: ['pin2', 960, 480] }; // вырезка и её место в кадре, px
+  const LAYERS = {                                          // кадры с заплаткой: [кадр, [заплатка, x, y]]
+    t3n: ['t3', ['patch-tip', 368, 952]],                   // t3 без подсказки (пиксели t2)
+    t6m: ['t6', ['patch-bar', 408, 912]],                   // t6 с панелью маркера — как после того же клика в t4
+  };
+  const SL = { x: 1257, w: 638, top: 676, bottom: 950, dy: 82 };   // блок «Файлы» в форме: t4 → t5
+  // img — что на экране, пока курсор подводится; hover — что появляется при наведении; click — куда жмём (px кадра)
+  const STEPS = [
+    { img: 't1', click: [1662, 128] },
+    { img: 't2', click: [1640, 178] },
+    { img: 't3n', hover: 't3', click: [456, 1024] },        // подсказка «Добавить маркер» — при наведении
+    { img: 't4', click: [456, 958] },
+    { img: 't4', click: [418, 583], pin: 'p1', slide: true }, // остриё булавки — в точку клика
+    { img: 't5', click: [1421, 298] },
+    { img: 't6', click: [456, 1024] },
+    { img: 't6m', click: [989, 536], pin: 'p2' },
+    { img: 't7', click: [1828, 1004] },
+    { img: 't8' },                                         // только сценарий в туре — реестр это другой сценарий
+  ];
+  const ctx = cv.getContext('2d');
+  const layer = document.createElement('canvas'), lctx = layer.getContext('2d');
+  const src = {};
+
+  function draw(g, n) { // кадр n целиком в контекст g
+    const [img, ...patches] = LAYERS[n] || [n];
+    g.save();
+    g.beginPath(); g.roundRect(SIDE, Y0, CW, FH, RAD); g.clip();
+    g.drawImage(src[img], SIDE, Y0, CW, FH);
+    for (const [p, x, y] of patches) g.drawImage(src[p], X(x), Y(y), src[p].width * K, src[p].height * K);
+    g.restore();
+  }
+  function frame(n, a = 1) {
+    if (a <= 0) return;
+    if (a >= 1) return draw(ctx, n);
+    // полупрозрачный — через слой того же размера: собрать целиком, наложить 1:1
+    if (layer.width !== cv.width || layer.height !== cv.height) { layer.width = cv.width; layer.height = cv.height; }
+    lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, layer.width, layer.height);
+    prep(lctx); draw(lctx, n);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.drawImage(layer, 0, 0); ctx.restore();
+  }
+  function scene(n, m, e) { // кадр n, поверх — кадр m с прозрачностью e
+    ctx.fillStyle = GRAY; ctx.fillRect(0, 0, W, H);
+    frame(n); if (m && m !== n) frame(m, e);
+  }
+  function pin(k, lift = 0, a = 1) {
+    const [name, x, y] = PINS[k], im = src[name];
+    ctx.save(); ctx.globalAlpha = a;
+    ctx.drawImage(im, X(x), Y(y - lift), im.width * K, im.height * K);
+    ctx.restore();
+  }
+  function slide(e) { // поверх наплыва t4→t5 в области формы: «Точка №1» проявляется, блок «Файлы» едет вниз
+    const x = X(SL.x), w = SL.w * K, top = Y(SL.top), hgt = (SL.bottom - SL.top) * K, d = SL.dy * e;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, top, w, hgt); ctx.clip();
+    ctx.fillStyle = '#fff'; ctx.fillRect(x, top, w, hgt);
+    ctx.globalAlpha = e;
+    ctx.drawImage(src.t5, SL.x, SL.top, SL.w, SL.dy, x, top, w, SL.dy * K);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(src.t4, SL.x, SL.top, SL.w, SL.bottom - SL.top, x, top + d * K, w, hgt);
+    ctx.restore();
+  }
+  const ARROW = new Path2D('M4 2l15 10.5-6.6 1.3L16 21.6l-3 1.4-3.6-7.8L4 20z');
+  function cursor([x, y], press = 0) {
+    const s = 1.45 * (1 - 0.14 * press);
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(s, s); ctx.translate(-4, -2);
+    ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+    ctx.fillStyle = '#111'; ctx.fill(ARROW); ctx.shadowColor = 'transparent';
+    ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round'; ctx.stroke(ARROW);
+    ctx.restore();
+  }
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const out = t => 1 - Math.pow(1 - t, 3);
+
+  // временная шкала: сегменты {dur, draw(t)}, t — 0..1 внутри сегмента
+  function timeline() {
+    const T = [], seg = (dur, draw) => T.push({ dur, draw });
+    const home = [W * 0.55, H * 0.62];
+    let cur = home;
+    seg(1000, () => { scene(STEPS[0].img); cursor(cur); });
+    for (let i = 0; i < STEPS.length - 1; i++) {
+      const s = STEPS[i], n = STEPS[i + 1], from = cur, to = P(s.click), shown = s.hover || s.img;
+      seg(850, t => { const k = ease(t); scene(s.img); cursor([from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k]); });
+      seg(s.hover ? 200 : 140, t => { scene(s.img, s.hover, ease(t)); cursor(to); });
+      seg(240, t => { scene(shown); cursor(to, Math.sin(Math.PI * t)); });
+      if (s.pin) seg(380, t => { scene(shown); pin(s.pin, (1 - out(t)) * 46, Math.min(1, t * 2.5)); cursor(to); });
+      if (n.img !== shown) seg(s.slide ? 360 : 280, t => {
+        const e = ease(t);
+        scene(shown, n.img, e);
+        if (s.slide) slide(e);
+        if (s.pin) pin(s.pin);
+        cursor(to);
+      });
+      seg(i === STEPS.length - 2 ? 2400 : 650, () => { scene(n.img); cursor(to); });
+      cur = to;
+    }
+    // мягкий возврат к первому кадру — чтобы цикл не дёргался
+    const last = STEPS[STEPS.length - 1].img, end = cur;
+    seg(600, t => { const e = ease(t); scene(last, STEPS[0].img, e); cursor([end[0] + (home[0] - end[0]) * e, end[1] + (home[1] - end[1]) * e]); });
+    return T;
+  }
+
+  let T = null, total = 0, t0 = null, raf = 0, at = 0;
+  const fit = () => {
+    const w = cv.getBoundingClientRect().width, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * dpr * H / W);
+  };
+  function prep(g = ctx) { g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; }
+  const paint = el => {
+    prep();
+    let acc = 0;
+    for (const s of T) { if (el < acc + s.dur) { s.draw((el - acc) / s.dur); return; } acc += s.dur; }
+    T[T.length - 1].draw(1);
+  };
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const drawStill = () => { prep(); scene('t8'); }; // меньше движения — готовое замечание без анимации
+  const loop = now => { if (t0 === null) t0 = now - at; at = (now - t0) % total; paint(at); raf = requestAnimationFrame(loop); };
+  const start = () => { if (!raf) { t0 = null; raf = requestAnimationFrame(loop); } };
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  const load = n => new Promise(r => { const i = new Image(); i.onload = () => { src[n] = i; r(); }; i.src = 'img/proto/' + n + (/^t\d$/.test(n) ? '.jpg' : '.png'); });
+  // сначала первый кадр — чтобы на медленной сети не висел пустой серый блок
+  load(still ? 't8' : 't1').then(() => {
+    fit(); prep();
+    ctx.fillStyle = GRAY; ctx.fillRect(0, 0, W, H);
+    if (!still) frame('t1');
+    return Promise.all(['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 'pin1', 'pin2', 'patch-tip', 'patch-bar'].filter(n => !src[n]).map(load));
+  }).then(() => {
+    T = timeline(); total = T.reduce((a, s) => a + s.dur, 0);
+    fit();
+    if (still) { drawStill(); return; }
+    paint(0);
+    new IntersectionObserver(([e]) => e.isIntersecting ? start() : stop()).observe(cv);
+  });
+  window.addEventListener('resize', () => { if (!T) return; fit(); if (still) drawStill(); else paint(at); });
+})();
+// картинки открываются поверх страницы: Esc / клик по фону — закрыть, ← → — листать, клик по картинке — реальный размер
+(() => {
+  const links = [...document.querySelectorAll('figure > a')];
+  const lb = document.querySelector('.lb');
+  const img = lb.querySelector('img');
+  const cap = lb.querySelector('.lb-cap');
+  const cnt = lb.querySelector('.lb-count');
+  const stage = lb.querySelector('.lb-stage');
+  let cur = -1, back = null;
+  const show = i => {
+    cur = (i + links.length) % links.length;
+    const a = links[cur], f = a.closest('figure');
+    lb.classList.remove('zoom');
+    img.src = a.getAttribute('href');
+    img.alt = a.querySelector('img').alt;
+    cap.textContent = f.querySelector('figcaption') ? f.querySelector('figcaption').textContent : '';
+    cnt.textContent = (cur + 1) + ' / ' + links.length;
+  };
+  const open = i => {
+    back = document.activeElement;
+    show(i);
+    lb.classList.add('on');
+    document.body.classList.add('lb-open');
+    lb.querySelector('.lb-close').focus();
+  };
+  const close = () => {
+    lb.classList.remove('on', 'zoom');
+    document.body.classList.remove('lb-open');
+    cur = -1;
+    if (back) back.focus();
+  };
+  links.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); open(i); }));
+  lb.querySelector('.lb-close').addEventListener('click', close);
+  lb.querySelector('.lb-prev').addEventListener('click', () => show(cur - 1));
+  lb.querySelector('.lb-next').addEventListener('click', () => show(cur + 1));
+  lb.addEventListener('click', e => { if (e.target === lb || e.target === cap) close(); });
+  img.addEventListener('click', e => {
+    // увеличиваем до реального размера и прокручиваем к месту клика
+    const r = img.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+    lb.classList.toggle('zoom');
+    if (lb.classList.contains('zoom')) {
+      stage.scrollLeft = fx * img.offsetWidth - stage.clientWidth / 2;
+      stage.scrollTop = fy * img.offsetHeight - stage.clientHeight / 2;
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (cur < 0) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') show(cur - 1);
+    else if (e.key === 'ArrowRight') show(cur + 1);
+  });
+})();
+</script>
+<script>
+  // тёмная тема: кнопка в шапке, выбор помнится и общий с главной
+  (() => {
+    const root = document.documentElement, btn = document.querySelector('.theme');
+    const apply = (dark) => {
+      if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+      btn.setAttribute('aria-label', dark ? 'Включить светлую тему' : 'Включить тёмную тему');
+    };
+    apply(root.dataset.theme === 'dark');
+    btn.addEventListener('click', () => {
+      const dark = root.dataset.theme !== 'dark';
+      apply(dark);
+      try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+    });
+  })();
+</script>
+</body>
+</html>
